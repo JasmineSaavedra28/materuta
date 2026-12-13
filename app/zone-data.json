@@ -1,0 +1,159 @@
+{
+  "genericNumbers": [
+    { "label": "Emergencias", "number": "911" },
+    { "label": "Emergencias médicas", "number": "107" },
+    { "label": "Bomberos", "number": "100" },
+    { "label": "Defensa Civil", "number": "103" },
+    { "label": "Prefectura Naval", "number": "106" }
+  ],
+  "zones": [
+    {
+      "id": "laguna-de-los-padres",
+      "name": "Laguna de los Padres",
+      "kind": "Reserva natural municipal y sitio histórico",
+      "wiki": "Laguna de los Padres",
+      "center": [-37.9411, -57.7274],
+      "radiusKm": 10,
+      "attractions": [
+        {
+          "id": "museo-jose-hernandez",
+          "name": "Museo José Hernández",
+          "note": "En el casco de la antigua estancia, construido en 1882.",
+          "lat": -37.9324,
+          "lon": -57.7255
+        },
+        {
+          "id": "reduccion-del-pilar",
+          "name": "Reducción y capilla Nuestra Señora del Pilar",
+          "note": "Réplica de la misión jesuita fundada en 1746.",
+          "lat": -37.93911,
+          "lon": -57.72009
+        },
+        {
+          "id": "camping-la-isla",
+          "name": "Camping La Isla",
+          "note": "Camping sobre la costa de la laguna.",
+          "lat": -37.93098,
+          "lon": -57.76763
+        }
+      ],
+      "facts": [
+        "La reserva natural municipal se creó en 2011 y ocupa 687 hectáreas, casi la mitad de ellas de agua.",
+        "Los jesuitas José Cardiel y Tomás Falkner fundaron la misión del Pilar el 13 de noviembre de 1746 y la abandonaron en 1751.",
+        "José Hernández pasó parte de su infancia en la estancia: el museo lleva su nombre."
+      ],
+      "emergencies": [],
+      "emergencyNote": "No hay puesto de salud ni bomberos junto a la laguna. Ante cualquier problema, llamá al 911 o al 107 y quedate en la zona del museo, que es la más visible.",
+      "services": [
+        {
+          "id": "laguna-matera",
+          "name": "La Matera de San Ignacio",
+          "kind": "Café",
+          "note": "Sobre el camino de la laguna."
+        },
+        {
+          "id": "laguna-pulperia",
+          "name": "Pulpería El Caballito",
+          "kind": "Almacén",
+          "note": "Para comprar lo básico antes de la caminata."
+        }
+      ]
+    },
+    {
+      "id": "mar-chiquita",
+      "name": "Balneario Parque Mar Chiquita",
+      "kind": "Reserva de biosfera y albúfera",
+      "wiki": "Mar Chiquita (Buenos Aires)",
+      "center": [-37.742, -57.421],
+      "radiusKm": 10,
+      "attractions": [
+        {
+          "id": "playa-del-balneario",
+          "name": "Playa del balneario",
+          "note": "Arena abierta sobre el océano, al final del paseo.",
+          "lat": -37.7448,
+          "lon": -57.4168
+        },
+        {
+          "id": "parque-ambiental",
+          "name": "Parque Ambiental Roque C. Di Caprio",
+          "note": "Verde y sombra dentro del pueblo.",
+          "lat": -37.73813,
+          "lon": -57.43825
+        }
+      ],
+      "facts": [
+        "La UNESCO declaró reserva de biosfera al Parque Atlántico Mar Chiquito en 1996.",
+        "Tiene la única albúfera del país: una laguna costera separada del mar por un cordón de médanos, con una sola boca de agua salada.",
+        "Los médanos de la reserva llegan a 30 metros de altura y frenan la erosión marina."
+      ],
+      "emergencies": [
+        { "name": "Bomberos Voluntarios de Mar Chiquita" },
+        { "name": "Policía de Mar Chiquita" },
+        { "name": "Farmacia Castro" }
+      ],
+      "emergencyNote": "Los tres están en el pueblo, a pocas cuadras del balneario.",
+      "services": [
+        {
+          "id": "mar-mercado",
+          "name": "Mercado Las Ruedas",
+          "kind": "Feria y mercado",
+          "hours": "Todos los días de 7:00 a 21:30",
+          "phone": "+54 9 223 600 0933"
+        },
+        {
+          "id": "mar-alborada",
+          "name": "Parador Alborada",
+          "kind": "Restaurante",
+          "hours": "Mediodía de 12:00 a 15:00 y noche de 20:00 a 23:00",
+          "phone": "+54 2257 61-4637"
+        },
+        {
+          "id": "mar-barlovento",
+          "name": "Barlovento",
+          "kind": "Restaurante",
+          "note": "A pocas cuadras del balneario."
+        }
+      ]
+    },
+    {
+      "id": "chapadmalal-marquesado",
+      "name": "El Marquesado y San Eduardo",
+      "kind": "Corredor costero de Chapadmalal",
+      "wiki": "Chapadmalal",
+      "center": [-38.222, -57.754],
+      "radiusKm": 10,
+      "attractions": [
+        {
+          "id": "playa-escondida",
+          "name": "Playa Escondida",
+          "note": "Bajada corta entre médanos y acantilados.",
+          "lat": -38.22659,
+          "lon": -57.72651
+        },
+        {
+          "id": "camping-las-brusquias",
+          "name": "Camping Las Brusquias",
+          "note": "Camping entre los médanos.",
+          "lat": -38.24415,
+          "lon": -57.77915
+        },
+        {
+          "id": "camping-el-rancho",
+          "name": "Camping El Rancho",
+          "note": "Camping sobre el corredor costero.",
+          "lat": -38.23727,
+          "lon": -57.77445
+        }
+      ],
+      "facts": [
+        "El Marquesado y San Eduardo del Mar son localidades del partido de General Pueyrredón, al sur de Mar del Plata.",
+        "El camino corre entre campos y acantilados bajos sobre el mar.",
+        "La línea 511 conecta la zona con la ciudad."
+      ],
+      "emergencies": [],
+      "emergencyNote": "No hay centro de salud ni bomberos en la zona. Llamá al 911 o al 107 y acercate a la playa o al camping más cercano, que son los puntos visibles.",
+      "services": []
+    }
+  ]
+}

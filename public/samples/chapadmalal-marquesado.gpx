@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="MateRuta" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>El Marquesado y San Eduardo del Mar</name>
+    <desc>Caminata entre El Marquesado y San Eduardo del Mar, en el corredor costero de Chapadmalal. Acceso en colectivo Línea 511.</desc>
+  </metadata>
+  <trk>
+    <name>El Marquesado y San Eduardo del Mar</name>
+    <trkseg>
+      <trkpt lat="-38.219411" lon="-57.746765"><ele>15.0</ele></trkpt>
+      <trkpt lat="-38.219090" lon="-57.746982"><ele>15.0</ele></trkpt>
+      <trkpt lat="-38.218772" lon="-57.747189"><ele>15.0</ele></trkpt>
+      <trkpt lat="-38.219041" lon="-57.747839"><ele>15.0</ele></trkpt>
+      <trkpt lat="-38.219315" lon="-57.748500"><ele>16.0</ele></trkpt>
+      <trkpt lat="-38.219591" lon="-57.749166"><ele>16.0</ele></trkpt>
+      <trkpt lat="-38.219859" lon="-57.749812"><ele>16.0</ele></trkpt>
+      <trkpt lat="-38.220133" lon="-57.750475"><ele>16.0</ele></trkpt>
+      <trkpt lat="-38.220399" lon="-57.751116"><ele>17.0</ele></trkpt>
+      <trkpt lat="-38.220708" lon="-57.751863"><ele>16.0</ele></trkpt>
+      <trkpt lat="-38.221012" lon="-57.752598"><ele>14.0</ele></trkpt>
+      <trkpt lat="-38.221282" lon="-57.753249"><ele>9.0</ele></trkpt>
+      <trkpt lat="-38.221478" lon="-57.753723"><ele>9.0</ele></trkpt>
+      <trkpt lat="-38.221500" lon="-57.753775"><ele>9.0</ele></trkpt>
+      <trkpt lat="-38.221538" lon="-57.753867"><ele>9.0</ele></trkpt>
+      <trkpt lat="-38.221581" lon="-57.753971"><ele>9.0</ele></trkpt>
+      <trkpt lat="-38.221857" lon="-57.754639"><ele>10.0</ele></trkpt>
+      <trkpt lat="-38.222118" lon="-57.755268"><ele>12.0</ele></trkpt>
+      <trkpt lat="-38.222399" lon="-57.755946"><ele>13.0</ele></trkpt>
+      <trkpt lat="-38.222512" lon="-57.756219"><ele>13.0</ele></trkpt>
+      <trkpt lat="-38.222675" lon="-57.756596"><ele>12.0</ele></trkpt>
+      <trkpt lat="-38.222881" lon="-57.757072"><ele>13.0</ele></trkpt>
+      <trkpt lat="-38.222959" lon="-57.757252"><ele>13.0</ele></trkpt>
+      <trkpt lat="-38.223274" lon="-57.757981"><ele>15.0</ele></trkpt>
+      <trkpt lat="-38.223638" lon="-57.758823"><ele>18.0</ele></trkpt>
+      <trkpt lat="-38.223967" lon="-57.759583"><ele>19.0</ele></trkpt>
+      <trkpt lat="-38.224298" lon="-57.760349"><ele>19.0</ele></trkpt>
+      <trkpt lat="-38.224628" lon="-57.761111"><ele>18.0</ele></trkpt>
+      <trkpt lat="-38.224982" lon="-57.761930"><ele>18.0</ele></trkpt>
+      <trkpt lat="-38.225303" lon="-57.762659"><ele>20.0</ele></trkpt>
+      <trkpt lat="-38.225981" lon="-57.762210"><ele>20.0</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

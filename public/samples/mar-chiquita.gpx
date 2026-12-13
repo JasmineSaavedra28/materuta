@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="MateRuta" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Balneario Parque Mar Chiquita</name>
+    <desc>Paseo por el balneario hasta la playa, dentro de la Reserva de Biósfera. Acceso en colectivo Línea 221.</desc>
+  </metadata>
+  <trk>
+    <name>Balneario Parque Mar Chiquita</name>
+    <trkseg>
+      <trkpt lat="-37.745969" lon="-57.426761"><ele>3.0</ele></trkpt>
+      <trkpt lat="-37.745389" lon="-57.427797"><ele>2.0</ele></trkpt>
+      <trkpt lat="-37.744482" lon="-57.429466"><ele>2.0</ele></trkpt>
+      <trkpt lat="-37.743829" lon="-57.430627"><ele>2.0</ele></trkpt>
+      <trkpt lat="-37.742846" lon="-57.430943"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.742630" lon="-57.431002"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.742440" lon="-57.431038"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.742298" lon="-57.431300"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.741817" lon="-57.431034"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.741668" lon="-57.430952"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.741529" lon="-57.430874"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.741407" lon="-57.430776"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.741328" lon="-57.430696"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.741243" lon="-57.430585"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.741122" lon="-57.430383"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.740892" lon="-57.429801"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.740764" lon="-57.429490"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.740695" lon="-57.429348"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.740682" lon="-57.429322"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.740535" lon="-57.429126"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.740331" lon="-57.428926"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.741480" lon="-57.426830"><ele>1.0</ele></trkpt>
+      <trkpt lat="-37.742436" lon="-57.425076"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.742690" lon="-57.424974"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.743147" lon="-57.424713"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.743413" lon="-57.424488"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.743607" lon="-57.424337"><ele>1.0</ele></trkpt>
+      <trkpt lat="-37.743964" lon="-57.423879"><ele>2.0</ele></trkpt>
+      <trkpt lat="-37.744224" lon="-57.423459"><ele>2.0</ele></trkpt>
+      <trkpt lat="-37.744296" lon="-57.423322"><ele>2.0</ele></trkpt>
+      <trkpt lat="-37.744466" lon="-57.422992"><ele>2.0</ele></trkpt>
+      <trkpt lat="-37.744579" lon="-57.422619"><ele>1.0</ele></trkpt>
+      <trkpt lat="-37.744636" lon="-57.422301"><ele>1.0</ele></trkpt>
+      <trkpt lat="-37.744684" lon="-57.421884"><ele>2.0</ele></trkpt>
+      <trkpt lat="-37.744718" lon="-57.421462"><ele>1.0</ele></trkpt>
+      <trkpt lat="-37.744743" lon="-57.420983"><ele>1.0</ele></trkpt>
+      <trkpt lat="-37.744705" lon="-57.420373"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.744664" lon="-57.419773"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.744619" lon="-57.419446"><ele>0.0</ele></trkpt>
+      <trkpt lat="-37.744548" lon="-57.419132"><ele>1.0</ele></trkpt>
+      <trkpt lat="-37.744431" lon="-57.418827"><ele>1.0</ele></trkpt>
+      <trkpt lat="-37.743809" lon="-57.417612"><ele>0.0</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

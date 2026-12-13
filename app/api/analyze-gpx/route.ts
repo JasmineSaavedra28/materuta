@@ -1,0 +1,489 @@
+import { NextResponse } from "next/server";
+import { LuxorSandbox } from "@luxorai/sandbox";
+import QRCode from "qrcode";
+import { GENERIC_NUMBERS, matchZone, type Zone } from "../../zone-lib";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
+/**
+ * Python analysis + offline-kit generator. Runs inside the Luxor Linux sandbox.
+ * Standard library only (xml, math, json, html, datetime) so it stays fast.
+ */
+const PY_SCRIPT = `import json, math, os, html, datetime, base64
+import xml.etree.ElementTree as ET
+
+def local(tag):
+    return tag.rsplit('}', 1)[-1]
+
+with open('/home/tenki/route.gpx', 'r', encoding='utf-8') as f:
+    gpx_text = f.read()
+with open('/home/tenki/meta.json', 'r', encoding='utf-8') as f:
+    meta = json.load(f)
+
+qr_svg = ''
+if os.path.exists('/home/tenki/qr.svg'):
+    with open('/home/tenki/qr.svg', 'r', encoding='utf-8') as f:
+        qr_svg = f.read()
+
+root = ET.fromstring(gpx_text)
+pts = []
+for el in root.iter():
+    if local(el.tag) == 'trkpt':
+        try:
+            lat = float(el.get('lat'))
+            lon = float(el.get('lon'))
+        except (TypeError, ValueError):
+            continue
+        ele = 0.0
+        for child in el:
+            if local(child.tag) == 'ele' and child.text:
+                try:
+                    ele = float(child.text)
+                except ValueError:
+                    ele = 0.0
+        pts.append((lat, lon, ele))
+
+if len(pts) < 2:
+    print(json.dumps({'ok': False, 'error': 'El archivo no tiene suficientes puntos de track.'}))
+    raise SystemExit(0)
+
+def haversine(a, b):
+    R = 6371.0088
+    lat1, lon1 = a[0], a[1]
+    lat2, lon2 = b[0], b[1]
+    p1 = math.radians(lat1)
+    p2 = math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * R * math.asin(math.sqrt(h))
+
+distance = sum(haversine(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+gain = sum(max(0.0, pts[i + 1][2] - pts[i][2]) for i in range(len(pts) - 1))
+
+WALK_KMH = 4.5
+minutes = int(round(distance / WALK_KMH * 60))
+if minutes < 60:
+    walk = str(minutes) + ' min'
+else:
+    walk = str(minutes // 60) + ' h ' + str(minutes % 60).zfill(2) + ' min'
+
+# Compare the chosen access mode against a private car.
+# Average car: 0.12 kg CO2/km, and 75% of Mar del Plata tourists arrive by car.
+CAR_KG_PER_KM = 0.12
+SHARE_CAR = 0.75
+MODE_EMISSION = {'colectivo': 0.04, 'bici': 0.0, 'pie': 0.0, 'auto': 0.12}
+MODE_LABEL = {'colectivo': 'colectivo', 'bici': 'bici', 'pie': 'a pie', 'auto': 'auto'}
+mode = str(meta.get('mode') or 'colectivo')
+if mode not in MODE_EMISSION:
+    mode = 'colectivo'
+mode_label = MODE_LABEL[mode]
+co2 = max(0.0, distance * (CAR_KG_PER_KM - MODE_EMISSION[mode]) * SHARE_CAR)
+
+name = str(meta.get('name') or 'Recorrido')
+transport = str(meta.get('transport') or 'Transporte público local')
+
+gpx_b64 = base64.b64encode(gpx_text.encode('utf-8')).decode('ascii')
+gpx_slug = ''.join(c if c.isalnum() else '-' for c in name.lower()).strip('-') or 'ruta'
+
+# Elevation profile as inline SVG.
+eles = [p[2] for p in pts]
+min_e = min(eles)
+max_e = max(eles)
+rng = (max_e - min_e) or 1.0
+W, H = 620, 150
+coords = []
+n = len(eles)
+for i, e in enumerate(eles):
+    x = W * i / (n - 1)
+    y = H - 18 - ((e - min_e) / rng) * (H - 36)
+    coords.append(str(round(x, 1)) + ',' + str(round(y, 1)))
+profile_svg = ''.join([
+    '<svg viewBox="0 0 ', str(W), ' ', str(H), '" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">',
+    '<rect x="0" y="0" width="', str(W), '" height="', str(H), '" fill="#e9e5d8"/>',
+    '<polygon fill="#17565e" fill-opacity="0.16" points="', ' '.join(coords), ' ', str(W), ',', str(H - 18), ' 0,', str(H - 18), '"/>',
+    '<polyline fill="none" stroke="#17565e" stroke-width="2.4" stroke-linejoin="round" points="', ' '.join(coords), '"/>',
+    '<text x="6" y="15" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">',
+    str(round(min_e)), ' a ', str(round(max_e)), ' m</text>',
+    '</svg>',
+])
+
+start = pts[0]
+end = pts[-1]
+
+# Resample the elevation profile along cumulative distance (80 samples).
+cum = [0.0]
+for i in range(1, len(pts)):
+    cum.append(cum[-1] + haversine(pts[i - 1], pts[i]))
+total_d = cum[-1] or 1.0
+SAMPLES_N = 80
+profile = []
+j = 0
+for k in range(SAMPLES_N):
+    target = total_d * k / (SAMPLES_N - 1)
+    while j < len(cum) - 2 and cum[j + 1] < target:
+        j += 1
+    seg = cum[j + 1] - cum[j]
+    frac = 0.0 if seg <= 0 else (target - cum[j]) / seg
+    frac = max(0.0, min(1.0, frac))
+    ele = pts[j][2] + (pts[j + 1][2] - pts[j][2]) * frac
+    profile.append([round(k / (SAMPLES_N - 1), 4), round(ele, 1)])
+
+# Normalized route for the mini map (north up, aspect preserved).
+lats = [p[0] for p in pts]
+lons = [p[1] for p in pts]
+min_lat, max_lat = min(lats), max(lats)
+min_lon, max_lon = min(lons), max(lons)
+cos_lat = math.cos(math.radians((min_lat + max_lat) / 2)) or 1.0
+span_x = (max_lon - min_lon) * cos_lat
+span_y = max_lat - min_lat
+span = max(span_x, span_y) or 1.0
+route = []
+for (lat, lon, ele) in pts:
+    x = ((lon - min_lon) * cos_lat) / span
+    y = 1.0 - ((lat - min_lat) / span)
+    route.append([round(x, 4), round(y, 4)])
+
+# Mini map for the kit, drawn from the real GPX coordinates.
+MW = MH = 240
+MPAD = 14
+mpts = []
+for (x, y) in route:
+    mpts.append(str(round(MPAD + x * (MW - MPAD * 2), 1)) + ',' + str(round(MPAD + y * (MH - MPAD * 2), 1)))
+msx, msy = mpts[0].split(',')
+mex, mey = mpts[-1].split(',')
+route_svg = ''.join([
+    '<svg viewBox="0 0 ', str(MW), ' ', str(MH), '" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">',
+    '<rect x="0" y="0" width="', str(MW), '" height="', str(MH), '" fill="#e9e5d8"/>',
+    '<rect x="0.5" y="0.5" width="', str(MW - 1), '" height="', str(MH - 1), '" fill="none" stroke="#1c2a22" stroke-opacity="0.18"/>',
+    '<polyline fill="none" stroke="#e4572e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="', ' '.join(mpts), '"/>',
+    '<circle cx="', msx, '" cy="', msy, '" r="4.5" fill="#1c2a22"/>',
+    '<circle cx="', mex, '" cy="', mey, '" r="4.5" fill="#17565e"/>',
+    '</svg>',
+])
+
+kit = '''<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit Offline · %%NAME%%</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e5d8; color: #1c2a22; font-family: Georgia, "Times New Roman", serif; font-size: 17px; line-height: 1.58; }
+  .sheet { max-width: 660px; margin: 0 auto; background: #e9e5d8; min-height: 100vh; padding: 0 22px 60px; }
+  header { padding: 22px 0 14px; border-bottom: 2px solid #1c2a22; }
+  header .kicker { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #17565e; }
+  header h1 { margin: 10px 0 4px; font-family: "Trebuchet MS", Arial, sans-serif; font-size: 30px; line-height: 1.08; letter-spacing: -.02em; }
+  header p { margin: 0; font-style: italic; font-size: 14px; color: #17565e; }
+  .content { padding-top: 18px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(28,42,34,.45); }
+  .stat { padding: 10px 12px 8px 0; border-bottom: 1px solid rgba(28,42,34,.2); }
+  .stat:nth-child(even) { padding-left: 12px; border-left: 1px solid rgba(28,42,34,.2); }
+  .stat .label { font-size: 13px; color: rgba(28,42,34,.66); }
+  .stat .value { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 22px; font-weight: 700; margin-top: 2px; letter-spacing: -.02em; }
+  .stat .value small { font-size: 12px; font-weight: 500; color: rgba(28,42,34,.66); }
+  h2 { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 15px; letter-spacing: -.01em; color: #1c2a22; margin: 26px 0 8px; }
+  .panel { border: 1px solid rgba(28,42,34,.3); background: rgba(255,255,255,.35); padding: 12px; }
+  .panel > svg { display: block; width: 100%; height: auto; }
+  .transport { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 16px; font-weight: 700; }
+  .coords { font-size: 14px; color: rgba(28,42,34,.72); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .qr { display: flex; gap: 14px; align-items: center; }
+  .qr .svg { width: 118px; height: 118px; flex: 0 0 auto; background: #fff; padding: 6px; border: 1px solid rgba(28,42,34,.3); }
+  .qr .svg svg { display: block; width: 100%; height: 100%; }
+  .qr p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(28,42,34,.74); }
+  .fine { font-size: 13px; color: rgba(28,42,34,.62); margin: 10px 0 0; }
+  .zone { border: 1px solid rgba(28,42,34,.3); background: rgba(255,255,255,.35); padding: 12px; }
+  .zone-kind { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 13px; color: #17565e; }
+  .zone h3 { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 14px; margin: 14px 0 4px; }
+  .zone ul { margin: 0; padding-left: 18px; }
+  .zone li { margin-bottom: 5px; }
+  .zone li span { color: rgba(28,42,34,.72); }
+  .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin-top: 8px; }
+  .num { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(28,42,34,.15); padding-bottom: 3px; }
+  .num-label { font-size: 12px; color: rgba(28,42,34,.66); }
+  .num-value { font-family: "Trebuchet MS", Arial, sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .dl { display: inline-block; margin-top: 4px; padding: 10px 16px; border-radius: 999px; background: #006b5e; color: #ffffff; text-decoration: none; font-family: "Trebuchet MS", Arial, sans-serif; font-size: 14px; font-weight: 700; }
+  .dl-quiet { background: transparent; border: 1px solid rgba(28,42,34,.45); color: #1c2a22; cursor: pointer; }
+  footer { border-top: 1px solid rgba(28,42,34,.3); margin-top: 26px; padding-top: 12px; font-size: 13px; color: rgba(28,42,34,.64); line-height: 1.5; }
+  footer a { color: #006b5e; font-weight: 600; }
+  @media print { body, .sheet { background: #fff; } .no-print { display: none; } h2 { break-after: avoid; } .panel { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="kicker">MateRuta · kit offline · %%DATE%%</div>
+    <h1>%%NAME%%</h1>
+    <p>Guardá esta página en el celular y abrila sin señal.</p>
+  </header>
+  <div class="content">
+    <div class="stats">
+      <div class="stat"><div class="label">Distancia</div><div class="value">%%DISTANCE%% <small>km</small></div></div>
+      <div class="stat"><div class="label">Desnivel acumulado</div><div class="value">%%ELEV%% <small>m</small></div></div>
+      <div class="stat"><div class="label">Caminata estimada</div><div class="value" style="font-size:19px">%%WALK%%</div></div>
+      <div class="stat"><div class="label">CO₂ evitado vs. auto</div><div class="value">%%CO2%% <small>kg</small></div></div>
+    </div>
+
+    <h2>El recorrido</h2>
+    <div class="panel">%%MAP%%</div>
+
+    <h2>Perfil de elevación</h2>
+    <div class="panel">%%PROFILE%%</div>
+
+    <h2>La zona</h2>
+    %%ZONE%%
+
+    <h2>Navegar</h2>
+    <div class="panel">
+      <a class="dl" href="data:application/gpx+xml;base64,%%GPXDATA%%" download="%%GPXNAME%%.gpx">Descargar el recorrido (.gpx)</a>
+      <p class="fine">Abrilo en Wikiloc, OsmAnd o cualquier app de mapas sin conexión: tiene el trazado completo, no el resumen del dibujo.</p>
+      <p class="fine no-print"><button class="dl dl-quiet" type="button" onclick="window.print()">Guardar como PDF</button></p>
+    </div>
+
+    <h2>Cómo llegar</h2>
+    <div class="panel">
+      <div class="transport">%%TRANSPORT%%</div>
+      <div class="coords">Acceso: %%MODE%%</div>
+      <div class="coords">Inicio: %%START%%</div>
+      <div class="coords">Fin: %%END%%</div>
+      <p class="fine">%%POINTS%% puntos GPS registrados. Imprimí esta página si preferís el papel.</p>
+    </div>
+
+    <h2>QR del recorrido</h2>
+    <div class="panel qr">
+      <div class="svg">%%QR%%</div>
+      <p>Escaneá para abrir la ruta en mapas y compartirla. Sin señal, este kit ya tiene todo lo importante.</p>
+    </div>
+
+    <footer>
+      <p>MateRuta · %%DATE%% · El CO₂ evitado estima el auto particular que no usaste (0,12 kg CO₂/km; 75%
+      de los turistas de Mar del Plata llega en auto).</p>
+      <p>Si subís fotos de la salida, etiquetá a
+      <a href="https://www.instagram.com/pura.aventura.mdq/">@pura.aventura.mdq</a> y a
+      <a href="https://www.instagram.com/jaz_saavedra/">@jaz_saavedra</a> en Instagram.</p>
+    </footer>
+  </div>
+</div>
+</body>
+</html>'''
+
+def fmt_coord(p):
+    return str(round(p[0], 5)) + ', ' + str(round(p[1], 5))
+
+replacements = {
+    '%%NAME%%': html.escape(name),
+    '%%TRANSPORT%%': html.escape(transport),
+    '%%DISTANCE%%': str(round(distance, 2)),
+    '%%ELEV%%': str(round(gain, 1)),
+    '%%WALK%%': walk,
+    '%%CO2%%': str(round(co2, 2)),
+    '%%PROFILE%%': profile_svg,
+    '%%MAP%%': route_svg,
+    '%%ZONE%%': str(meta.get('zoneHtml') or ''),
+    '%%GPXDATA%%': gpx_b64,
+    '%%GPXNAME%%': gpx_slug,
+    '%%MODE%%': html.escape(mode_label),
+    '%%START%%': fmt_coord(start),
+    '%%END%%': fmt_coord(end),
+    '%%POINTS%%': str(len(pts)),
+    '%%QR%%': qr_svg,
+    '%%DATE%%': datetime.date.today().isoformat(),
+}
+for key, value in replacements.items():
+    kit = kit.replace(key, value)
+
+print(json.dumps({
+    'ok': True,
+    'name': name,
+    'transport': transport,
+    'stats': {
+        'distanceKm': round(distance, 2),
+        'elevationGainM': round(gain, 1),
+        'walkingTime': walk,
+        'co2AvoidedKg': round(co2, 2),
+        'points': len(pts),
+    },
+    'mode': mode,
+    'modeLabel': mode_label,
+    'profile': profile,
+    'kitHtml': kit,
+}))
+`;
+
+type AnalyzeBody = {
+  gpx?: string;
+  name?: string;
+  transport?: string;
+  mode?: string;
+};
+
+const ACCESS_MODES = ["colectivo", "bici", "pie", "auto"] as const;
+type AccessMode = (typeof ACCESS_MODES)[number];
+
+function decode(bytes: Uint8Array | undefined): string {
+  return bytes ? new TextDecoder().decode(bytes).trim() : "";
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+/** Bloque de "La zona" que viaja adentro del kit offline. */
+function zoneBlock(zone: Zone | null): string {
+  const numbers = `<div class="nums">${GENERIC_NUMBERS.map(
+    (item) =>
+      `<div class="num"><span class="num-label">${escapeHtml(item.label)}</span><span class="num-value">${escapeHtml(
+        item.number
+      )}</span></div>`
+  ).join("")}</div>`;
+
+  if (!zone) {
+    return `<div class="zone">
+      <div class="zone-kind">Números útiles en Argentina</div>
+      <p class="fine">Esta ruta queda fuera de las tres zonas con ficha propia (Laguna de los Padres, Mar Chiquita y Chapadmalal), así que van solo los números generales.</p>
+      ${numbers}
+    </div>`;
+  }
+
+  const attractions = zone.attractions
+    .map(
+      (item) =>
+        `<li><b>${escapeHtml(item.name)}</b><br><span>${escapeHtml(item.note)}</span></li>`
+    )
+    .join("");
+  const facts = zone.facts.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+  const services = zone.services.length
+    ? `<h3>Dónde comer y comprar</h3>
+       <ul>${zone.services
+         .map(
+           (item) =>
+             `<li><b>${escapeHtml(item.name)}</b><br><span>${escapeHtml(
+               [item.kind, item.hours, item.phone, item.note].filter(Boolean).join(" · ")
+             )}</span></li>`
+         )
+         .join("")}</ul>
+       <p class="fine">Datos de OpenStreetMap (ODbL); los horarios pueden cambiar.</p>`
+    : `<h3>Dónde comer y comprar</h3>
+       <p class="fine">OpenStreetMap no tiene comercios con datos cargados en esta zona.</p>`;
+  const emergencies = zone.emergencies.length
+    ? `<ul>${zone.emergencies.map((item) => `<li>${escapeHtml(item.name)}</li>`).join("")}</ul>`
+    : "";
+
+  return `<div class="zone">
+    <div class="zone-kind">${escapeHtml(zone.name)} · ${escapeHtml(zone.kind)}</div>
+    <h3>Para ver</h3>
+    <ul>${attractions}</ul>
+    <h3>Para saber</h3>
+    <ul>${facts}</ul>
+    ${services}
+    <h3>Si hay una emergencia</h3>
+    ${emergencies}
+    <p class="fine">${escapeHtml(zone.emergencyNote)}</p>
+    ${numbers}
+  </div>`;
+}
+
+export async function POST(request: Request) {
+  let body: AnalyzeBody;
+  try {
+    body = (await request.json()) as AnalyzeBody;
+  } catch {
+    return NextResponse.json({ ok: false, error: "Pedido inválido." }, { status: 400 });
+  }
+
+  const gpx = typeof body.gpx === "string" ? body.gpx.trim() : "";
+  if (!gpx || gpx.length < 50) {
+    return NextResponse.json({ ok: false, error: "Falta el archivo GPX." }, { status: 400 });
+  }
+
+  const name = (typeof body.name === "string" && body.name.trim() ? body.name : "Mi recorrido").slice(0, 120);
+  const transport = (
+    typeof body.transport === "string" && body.transport.trim()
+      ? body.transport
+      : "Transporte público local"
+  ).slice(0, 120);
+
+  const mode: AccessMode = (ACCESS_MODES as readonly string[]).includes(body.mode ?? "")
+    ? (body.mode as AccessMode)
+    : "colectivo";
+
+  if (!process.env.LUXOR_API_KEY && !process.env.LUXOR_AUTH_TOKEN) {
+    return NextResponse.json(
+      { ok: false, error: "Falta configurar LUXOR_API_KEY en el servidor." },
+      { status: 500 }
+    );
+  }
+
+  try {
+    const coord = gpx.match(/<trkpt[^>]*lat="([-\d.]+)"[^>]*lon="([-\d.]+)"/i);
+    const destination = coord
+      ? `${coord[1]},${coord[2]}`
+      : `${name} Mar del Plata Argentina`;
+    const travelMode = { colectivo: "transit", bici: "bicycling", pie: "walking", auto: "driving" }[mode];
+    const mapUrl = `https://www.google.com/maps/dir/?api=1&travelmode=${travelMode}&destination=${encodeURIComponent(
+      destination
+    )}`;
+
+    // Bounding box of the track, plus a light track for the map (no API key needed).
+    const tags = gpx.match(/<trkpt\b[^>]*>/gi) ?? [];
+    const full: [number, number][] = [];
+    for (const tag of tags.slice(0, 4000)) {
+      const lat = tag.match(/lat="(-?\d+(?:\.\d+)?)"/i);
+      const lon = tag.match(/lon="(-?\d+(?:\.\d+)?)"/i);
+      if (lat && lon) full.push([Number(lat[1]), Number(lon[1])]);
+    }
+
+    const step = Math.max(1, Math.ceil(full.length / 400));
+    const track: [number, number][] = full
+      .filter((_, index) => index % step === 0 || index === full.length - 1)
+      .map(([lat, lon]) => [Number(lat.toFixed(5)), Number(lon.toFixed(5))]);
+
+    const qrSvg = await QRCode.toString(mapUrl, {
+      type: "svg",
+      margin: 1,
+      width: 180,
+      color: { dark: "#1c2a22", light: "#ffffff" },
+    });
+
+    const sandbox = new LuxorSandbox();
+    await using session = await sandbox.createAndWait({ name: "materuta-gpx" });
+
+    await session.writeFile("/home/tenki/route.gpx", gpx);
+    await session.writeFile(
+      "/home/tenki/meta.json",
+      JSON.stringify({ name, transport, mode, zoneHtml: zoneBlock(matchZone(track)) })
+    );
+    await session.writeFile("/home/tenki/qr.svg", qrSvg);
+    await session.writeFile("/home/tenki/analyze.py", PY_SCRIPT);
+
+    const run = await session.exec(["python3", "/home/tenki/analyze.py"], {
+      timeoutMs: 20000,
+    });
+
+    if (run.exitCode !== 0) {
+      throw new Error(`python exited ${run.exitCode}: ${decode(run.stderr).slice(0, 300)}`);
+    }
+
+    const stdout = decode(run.stdout);
+    const parsed = JSON.parse(stdout) as { ok?: boolean; error?: string; [key: string]: unknown };
+
+    if (!parsed.ok) {
+      return NextResponse.json(parsed, { status: 422 });
+    }
+
+    return NextResponse.json({ ...parsed, mapUrl, track, qrSvg });
+  } catch (error) {
+    console.error("analyze-gpx failed:", error);
+    return NextResponse.json(
+      { ok: false, error: "No pudimos procesar la ruta en el sandbox. Probá de nuevo en un momento." },
+      { status: 500 }
+    );
+  }
+}
