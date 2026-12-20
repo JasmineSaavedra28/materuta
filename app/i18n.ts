@@ -19,7 +19,6 @@ const es = {
   "hero.line2": "Dejá menos huella.",
   "hero.supporting":
     "Tres recorridos reales de la zona, con el mapa y los números antes de salir. Elegí cómo llegás y mirá cuánto caminás y cuánto CO₂ evitás. Sin registro.",
-  "hero.search": "Zonas que cubre MateRuta",
   "hero.search": "Zonas con recorrido de muestra",
   "hero.arrive": "¿Cómo llegás?",
   "mode.colectivo": "Colectivo",
@@ -39,7 +38,6 @@ const es = {
   "busy.analyzing": "Analizando…",
 
   "zoneFinder.searchAria": "Buscar una zona por nombre o lugar",
-  "zoneFinder.placeholder": "Buscá por zona, lugar o colectivo",
   "zoneFinder.placeholder": "Buscá por zona o lugar",
   "zoneFinder.help": "Tres zonas con ficha propia. Tocá una para ver su recorrido de muestra.",
   "zoneFinder.transitFilter": "Filtrar por colectivo",
@@ -55,7 +53,7 @@ const es = {
   "zoneFinder.clear": "Limpiar búsqueda",
   "transport.title": "Colectivos y corredores de la zona",
   "transport.intro":
-    "Líneas del catálogo municipal consultado y corredores del material de investigación del proyecto. No son horarios en vivo ni garantizan que un ramal siga activo.",
+    "Líneas del catálogo municipal consultado y corredores del material de investigación del proyecto. Algunas pueden servir para un tramo y combinarse con otra. No son horarios en vivo ni garantizan que un ramal siga activo.",
   "transport.linesTitle": "Líneas registradas",
   "transport.linesNote":
     "El listado municipal consultado no indica una fecha de actualización en el archivo. La línea 221 Costa Azul aparece como referencia adicional del proyecto.",
@@ -207,7 +205,6 @@ const es = {
   "outings.followInstagram": "Fotos en Instagram",
   "outings.ctaRoute": "Elegir una ruta para caminar",
 
-  "foot.version": "versión 4 · General Pueyrredón",
   "foot.version": "versión 5 · General Pueyrredón",
   "foot.sandbox": "Rutas procesadas en un sandbox Linux de Luxor",
   "foot.author": "Hecho por Jazmín Saavedra Piñeiro · parte de la comunidad Mardelplata.dev.ar · estudiante de Análisis de Sistemas, ISFT 151",
@@ -279,15 +276,33 @@ const en: Copy = {
   "zoneFinder.transitFilter": "Filter by bus line",
   "zoneFinder.allTransit": "All lines",
   "zoneFinder.lineOption": "Line",
+  "zoneFinder.lineSoon": "coming soon",
   "zoneFinder.picked": "You picked {name}. Its sample route is selected.",
   "zoneFinder.none":
     "We don't have a guide for that area yet. There are three for now: Laguna de los Padres, Mar Chiquita and Chapadmalal. You can still upload your .gpx.",
+  "zoneFinder.noSampleLine":
+    "Line {line} is in the reference list, but MateRuta does not have a sample GPX for it yet.",
+  "zoneFinder.moreTransit": "See all lines and corridors",
   "zoneFinder.clear": "Clear search",
-  "transit.title": "Other corridors and buses",
-  "transit.intro":
-    "References from the project's research material (2024). These are not live schedules, and MateRuta does not yet have sample routes for these areas.",
-  "transit.official": "Check routes, stops, and arrivals in the official ¿Cuándo Llega? app",
-  "transit.bondi": "Explore Bondi MDP",
+  "transport.title": "Buses and corridors in the area",
+  "transport.intro":
+    "Lines from the municipal catalog and corridors from the project's research material. Some may cover one leg and be combined with another. They are not live schedules and do not guarantee that a branch is still active.",
+  "transport.linesTitle": "Registered lines",
+  "transport.linesNote":
+    "The municipal listing does not state when the file was updated. Line 221 Costa Azul is an additional project reference.",
+  "transport.sourceMunicipal": "Municipal catalog",
+  "transport.sourceProject": "Project reference",
+  "transport.sampleAvailable": "Sample GPX available",
+  "transport.sampleSoon": "Sample GPX coming soon",
+  "transport.corridorsTitle": "Reference corridors",
+  "transport.corridorsNote":
+    "Confirm buses and routes before travelling. MateRuta does not have the GPX track loaded yet.",
+  "transport.sourcesTitle": "Sources to check",
+  "transport.municipalCsv": "MGP Open Data: lines by company",
+  "transport.whenArrives": "Cuándo Llega MGP: routes, stops and arrivals",
+  "transport.bondi": "Bondi MDP: information and arrivals",
+  "transport.wikipedia": "Wikipedia: urban transport appendix",
+  "transport.back": "Back to home",
   "busy.recalculating": "Recalculating for this mode…",
 
   "specimen.aria": "Sample route",
@@ -421,7 +436,6 @@ const en: Copy = {
   "outings.followInstagram": "Photos on Instagram",
   "outings.ctaRoute": "Choose a route to walk",
 
-  "foot.version": "version 4 · General Pueyrredón",
   "foot.version": "version 5 · General Pueyrredón",
   "foot.sandbox": "Routes processed in a Luxor Linux sandbox",
   "foot.author": "Made by Jazmín Saavedra Piñeiro · member of the Mardelplata.dev.ar community · Systems Analysis student, ISFT 151",

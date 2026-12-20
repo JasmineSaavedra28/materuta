@@ -10,11 +10,11 @@ import {
 import RouteMapLive from "./RouteMapLive";
 import PlaceSheet from "./PlaceSheet";
 import ProfileChart from "./ProfileChart";
-import { AppFrame } from "./AppChrome";
+import { AppFrame, ReloadLink } from "./AppChrome";
 import { copy, fill, type Lang } from "./i18n";
 import { localizeNumbers, localizeZone } from "./zone-i18n";
 import { matchZone, ZONES, type Zone } from "./zone-lib";
-import { PHOTOGRAPHY, TRANSIT_CORRIDORS } from "./site-content";
+import { PHOTOGRAPHY, TRANSIT_LINES } from "./site-content";
 import {
   accessText,
   addMates,
@@ -263,6 +263,14 @@ export default function Home() {
     const tokens = zoneQueryNorm.split(/\s+/).filter(Boolean);
     return lineEntries.filter((entry) => tokens.every((token) => entry.search.includes(token)));
   }, [transitLineFilter, zoneEntries, zoneQueryNorm]);
+  const typedTransitLine = zoneQueryNorm
+    .split(/\s+/)
+    .find((token) => TRANSIT_LINES.some((line) => normText(line.number) === token));
+  const requestedTransitLine = transitLineFilter || typedTransitLine || "";
+  const noSampleLine =
+    requestedTransitLine && !SAMPLES.some((item) => item.line === requestedTransitLine)
+      ? requestedTransitLine
+      : null;
   const pickedZone = zonePicked ? zoneEntries.find((entry) => entry.slug === zonePicked) : null;
 
   const pickZone = useCallback((slug: string) => {
@@ -603,14 +611,23 @@ export default function Home() {
                       setTransitLineFilter(line);
                       const match = SAMPLES.find((item) => item.line === line);
                       if (match) pickZone(match.slug);
+                      else if (line) {
+                        setShowSamples(false);
+                        setManualFeatured(null);
+                        setZonePicked(null);
+                      }
                     }}
                   >
                     <option value="">{t["zoneFinder.allTransit"]}</option>
-                    {SAMPLES.map((item) => (
-                      <option key={item.line} value={item.line}>
-                        {t["zoneFinder.lineOption"]} {item.line}
-                      </option>
-                    ))}
+                    {TRANSIT_LINES.map((line) => {
+                      const hasSample = SAMPLES.some((item) => item.line === line.number);
+                      return (
+                        <option key={line.number} value={line.number}>
+                          {t["zoneFinder.lineOption"]} {line.number}
+                          {hasSample ? "" : ` · ${t["zoneFinder.lineSoon"]}`}
+                        </option>
+                      );
+                    })}
                   </select>
                 </label>
               </div>
@@ -636,34 +653,18 @@ export default function Home() {
                 ))}
               </div>
               <p className="zone-finder-help" id="zone-finder-help" role="status">
-                {zoneQueryNorm && zoneResults.length === 0
+                {noSampleLine
+                  ? fill(t["zoneFinder.noSampleLine"], { line: noSampleLine })
+                  : zoneQueryNorm && zoneResults.length === 0
                   ? t["zoneFinder.none"]
                   : pickedZone && !zoneQueryNorm
                     ? fill(t["zoneFinder.picked"], { name: pickedZone.name })
                     : t["zoneFinder.help"]}
               </p>
+              <ReloadLink className="zone-transit-link" href="/transporte">
+                {t["zoneFinder.moreTransit"]}
+              </ReloadLink>
             </div>
-
-            <details className="transit-guide">
-              <summary>{t["transit.title"]}</summary>
-              <p>{t["transit.intro"]}</p>
-              <ul>
-                {TRANSIT_CORRIDORS.map((corridor) => (
-                  <li key={corridor.nameEs}>
-                    <span>{lang === "en" ? corridor.nameEn : corridor.nameEs}</span>
-                    <strong>{corridor.lines}</strong>
-                  </li>
-                ))}
-              </ul>
-              <div className="transit-guide-links">
-                <a href="https://appsvr.mardelplata.gob.ar/cuando/index.html" target="_blank" rel="noreferrer">
-                  {t["transit.official"]}
-                </a>
-                <a href="https://bondimdp.com.ar/acerca" target="_blank" rel="noreferrer">
-                  {t["transit.bondi"]}
-                </a>
-              </div>
-            </details>
 
             <div className="field">
               <span className="field-label" id="access-label">

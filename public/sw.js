@@ -1,11 +1,12 @@
 /* MateRuta service worker: app instalable y disponible sin señal. */
-const VERSION = "materuta-v4";
+const VERSION = "materuta-v5";
 const CORE = [
   "/",
   "/mates",
   "/archivos",
   "/salidas",
   "/perfil",
+  "/transporte",
   "/legal",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
