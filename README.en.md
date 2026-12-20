@@ -15,6 +15,7 @@ No sign-up: try the tool in one click.
 - Installable PWA: opens offline. The offline kit embeds the real map and, on a phone, downloading the kit opens Google Maps with the route following the chosen access mode.
 - Honest elevation profile: vertical scale from 0 m, 3-sample moving average and cumulative climb that adds up rises of 3 m or more.
 - Gamification: +10 Mates per analysis and +10 per kit download, stored in `localStorage`. MateRuta is a test app: the perk at Pura Aventura MDQ is not available yet.
+- Navigation: five dedicated pages (`/`, `/mates`, `/archivos`, `/salidas`, `/perfil`). On desktop, a collapsible left sidebar that remembers your choice in the browser; on phones, a fixed bottom bar.
 
 ## Development
 

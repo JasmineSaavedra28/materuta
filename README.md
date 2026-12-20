@@ -15,6 +15,7 @@ Sin registro: la herramienta se prueba en un clic.
 - PWA instalable: abre sin señal. El kit offline incrusta el mapa real y, en el celular, al bajar el kit se abre Google Maps con la ruta según el modo de acceso elegido.
 - Perfil de elevación honesto: escala vertical desde 0 m, promedio móvil de 3 muestras y subida acumulada que suma repechos de 3 m o más.
 - Gamificación: +10 Mates por análisis y +10 por descargar el kit, guardados en `localStorage`. MateRuta es una app de prueba: el beneficio en Pura Aventura MDQ todavía no está disponible.
+- Navegación: cinco páginas propias (`/`, `/mates`, `/archivos`, `/salidas`, `/perfil`). En escritorio, barra lateral izquierda colapsable que se recuerda en el navegador; en el celular, barra inferior fija.
 
 ## Desarrollo
 
