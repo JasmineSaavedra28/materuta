@@ -667,10 +667,54 @@ b {
   color: var(--on-surface-variant);
 }
 
+.chart-card .chart-intro {
+  margin-top: -4px;
+}
+
 .chart-svg {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.chart-grid {
+  stroke: rgba(28, 42, 34, 0.14);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-tick {
+  fill: var(--on-surface-variant);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-axis-title {
+  fill: var(--on-surface-variant);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chart-axis-label {
+  fill: var(--on-surface-variant);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.chart-dot-start {
+  fill: #1c2a22;
+  stroke: #ffffff;
+  stroke-width: 2.4;
+}
+
+.chart-dot-end {
+  fill: #005b54;
+  stroke: #ffffff;
+  stroke-width: 2.4;
 }
 
 .chart-line {

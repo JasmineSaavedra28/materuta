@@ -102,13 +102,20 @@ for i, e in enumerate(eles):
     x = W * i / (n - 1)
     y = H - 18 - ((e - min_e) / rng) * (H - 36)
     coords.append(str(round(x, 1)) + ',' + str(round(y, 1)))
+KIT_AXIS = {
+    'es': ('Altura', 'a', 'Salida', 'Llegada'),
+    'en': ('Height', 'to', 'Start', 'Finish'),
+}
+axis_word, join_word, start_word, end_word = KIT_AXIS[lang]
 profile_svg = ''.join([
     '<svg viewBox="0 0 ', str(W), ' ', str(H), '" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">',
     '<rect x="0" y="0" width="', str(W), '" height="', str(H), '" fill="#e9e5d8"/>',
     '<polygon fill="#17565e" fill-opacity="0.16" points="', ' '.join(coords), ' ', str(W), ',', str(H - 18), ' 0,', str(H - 18), '"/>',
     '<polyline fill="none" stroke="#17565e" stroke-width="2.4" stroke-linejoin="round" points="', ' '.join(coords), '"/>',
     '<text x="6" y="15" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">',
-    str(round(min_e)), ' a ', str(round(max_e)), ' m</text>',
+    axis_word + ': ' + str(round(min_e)) + ' ' + join_word + ' ' + str(round(max_e)) + ' m</text>',
+    '<text x="6" y="145" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">', start_word, '</text>',
+    '<text x="614" y="145" text-anchor="end" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">', end_word, '</text>',
     '</svg>',
 ])
 
@@ -234,6 +241,7 @@ type KitCopy = {
   co2: string;
   hRoute: string;
   hElevation: string;
+  hElevationNote: string;
   hZone: string;
   hNavigate: string;
   gpxBtn: string;
@@ -266,11 +274,13 @@ const KIT: Record<Lang, KitCopy> = {
     kicker: "MateRuta · kit offline",
     intro: "Guardá esta página en el celular y abrila sin señal.",
     distance: "Distancia",
-    gain: "Desnivel acumulado",
+    gain: "Subida total",
     walk: "Caminata estimada",
     co2: "CO₂ evitado vs. auto",
     hRoute: "El recorrido",
     hElevation: "Perfil de elevación",
+    hElevationNote:
+      "La línea muestra la altura del terreno desde la salida hasta la llegada.",
     hZone: "La zona",
     hNavigate: "Navegar",
     gpxBtn: "Descargar el recorrido (.gpx)",
@@ -305,11 +315,13 @@ const KIT: Record<Lang, KitCopy> = {
     kicker: "MateRuta · offline kit",
     intro: "Save this page on your phone and open it without a signal.",
     distance: "Distance",
-    gain: "Elevation gain",
+    gain: "Total climb",
     walk: "Estimated walk",
     co2: "CO₂ avoided vs. car",
     hRoute: "The route",
     hElevation: "Elevation profile",
+    hElevationNote:
+      "The line shows the ground height from start to finish.",
     hZone: "The area",
     hNavigate: "Navigate",
     gpxBtn: "Download the route (.gpx)",
@@ -493,7 +505,7 @@ function buildKit(d: KitData): string {
     <div class="panel">${d.routeSvg}</div>
 
     <h2>${escapeHtml(k.hElevation)}</h2>
-    <div class="panel">${d.profileSvg}</div>
+    <div class="panel">${d.profileSvg}<p class="fine">${escapeHtml(k.hElevationNote)}</p></div>
 
     <h2>${escapeHtml(k.hZone)}</h2>
     ${zoneBlock(d.zone, d.lang)}

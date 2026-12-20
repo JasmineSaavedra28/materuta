@@ -38,20 +38,25 @@ const es = {
   "specimen.aria": "Recorrido de ejemplo",
   "specimen.tabs": "Elegí un recorrido",
   "specimen.distance": "Distancia",
-  "specimen.gain": "Desnivel",
+  "specimen.gain": "Subida",
   "specimen.onfoot": "A pie",
   "specimen.cta": "Analizar este recorrido",
 
   "result.empty":
-    "El mapa de arriba es el recorrido real: abrilo y ves el trazado completo, el tiempo a pie, el desnivel y el CO₂ que ahorrás. También podés subir tu propio archivo.",
+    "El mapa de arriba es el recorrido real: abrilo y ves el trazado completo, el tiempo a pie, la subida total y el CO₂ que ahorrás. También podés subir tu propio archivo.",
   "result.skeleton": "Analizando el recorrido.",
   "result.busLine": "Colectivo, línea {line}",
   "result.maps": "Ver en Google Maps",
   "result.elevation": "Perfil de elevación",
+  "result.elevationIntro": "Cómo sube y baja el terreno desde la salida hasta la llegada.",
+  "result.elevationAxis": "Altura (m)",
+  "result.start": "Salida",
+  "result.end": "Llegada",
   "result.range": "{min} a {max} m",
-  "result.gainLine": "{gain} m de desnivel en {km} km.",
+  "result.gainLine":
+    "Altura sobre el nivel del mar: de {min} a {max} m. En total subís {gain} m a lo largo de {km} km.",
   "stat.distance": "Distancia",
-  "stat.gain": "Desnivel",
+  "stat.gain": "Subida total",
   "stat.time": "Tiempo a pie",
   "stat.co2": "CO₂ evitado",
   "action.pdf": "Guardar PDF con el mapa",
@@ -130,7 +135,8 @@ const es = {
   "place.close": "Cerrar ficha",
 
   "map.aria": "Mapa con el trazado de {name}. Salida en negro, llegada en verde azulado.",
-  "map.elevationAria": "Perfil de elevación entre {min} y {max} metros",
+  "map.elevationAria":
+    "Perfil de elevación: cómo sube y baja el terreno entre {min} y {max} metros, desde la salida hasta la llegada.",
 
   "err.file": "Subí un archivo .gpx exportado de Wikiloc o Strava.",
   "err.sample": "No pudimos cargar el recorrido de ejemplo. Probá de nuevo en un momento.",
@@ -178,20 +184,25 @@ const en: Copy = {
   "specimen.aria": "Sample route",
   "specimen.tabs": "Choose a route",
   "specimen.distance": "Distance",
-  "specimen.gain": "Elevation gain",
+  "specimen.gain": "Climb",
   "specimen.onfoot": "On foot",
   "specimen.cta": "Analyze this route",
 
   "result.empty":
-    "The map above is the real route: open it to see the full track, walking time, elevation gain and the CO₂ you save. You can also upload your own file.",
+    "The map above is the real route: open it to see the full track, walking time, total climb and the CO₂ you save. You can also upload your own file.",
   "result.skeleton": "Analyzing the route.",
   "result.busLine": "Bus, line {line}",
   "result.maps": "View on Google Maps",
   "result.elevation": "Elevation profile",
+  "result.elevationIntro": "How the ground rises and falls from start to finish.",
+  "result.elevationAxis": "Height (m)",
+  "result.start": "Start",
+  "result.end": "Finish",
   "result.range": "{min} to {max} m",
-  "result.gainLine": "{gain} m elevation gain over {km} km.",
+  "result.gainLine":
+    "Elevation above sea level: {min} to {max} m. In total you climb {gain} m over {km} km.",
   "stat.distance": "Distance",
-  "stat.gain": "Elevation gain",
+  "stat.gain": "Total climb",
   "stat.time": "Walking time",
   "stat.co2": "CO₂ avoided",
   "action.pdf": "Save PDF with map",
@@ -267,7 +278,8 @@ const en: Copy = {
   "place.close": "Close details",
 
   "map.aria": "Map showing the track of {name}. Start in black, finish in teal.",
-  "map.elevationAria": "Elevation profile between {min} and {max} meters",
+  "map.elevationAria":
+    "Elevation profile: how the ground rises and falls between {min} and {max} meters, from start to finish.",
 
   "err.file": "Upload a .gpx file exported from Wikiloc or Strava.",
   "err.sample": "We couldn't load the sample route. Try again in a moment.",

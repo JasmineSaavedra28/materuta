@@ -175,28 +175,48 @@ function accessText(t: Copy, mode: Mode, line: string | null): string {
   return modeText(t, mode);
 }
 
-function ProfileChart({ points, ariaLabel }: { points: Point[]; ariaLabel: string }) {
+function ProfileChart({
+  points,
+  ariaLabel,
+  axisLabel,
+  startLabel,
+  endLabel,
+}: {
+  points: Point[];
+  ariaLabel: string;
+  axisLabel: string;
+  startLabel: string;
+  endLabel: string;
+}) {
   if (points.length < 2) return null;
 
   const W = 720;
-  const H = 200;
-  const padX = 6;
-  const padY = 16;
+  const H = 250;
+  const plotL = 58;
+  const plotR = 712;
+  const plotT = 36;
+  const plotB = 204;
   const eles = points.map((p) => p[1]);
   const min = Math.min(...eles);
   const max = Math.max(...eles);
   const range = max - min || 1;
 
   const coords = points.map(([t, e]) => {
-    const x = padX + t * (W - padX * 2);
-    const y = H - padY - ((e - min) / range) * (H - padY * 2);
+    const x = plotL + t * (plotR - plotL);
+    const y = plotB - ((e - min) / range) * (plotB - plotT);
     return [x, y] as const;
   });
 
   const line = coords
     .map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`)
     .join(" ");
-  const area = `${line} L${(W - padX).toFixed(1)},${H - padY} L${padX},${H - padY} Z`;
+  const area = `${line} L${plotR},${plotB} L${plotL},${plotB} Z`;
+  const first = coords[0];
+  const last = coords[coords.length - 1];
+  const ticks = [
+    { value: max, y: plotT },
+    { value: min, y: plotB },
+  ];
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="chart-svg" role="img" aria-label={ariaLabel}>
@@ -206,6 +226,15 @@ function ProfileChart({ points, ariaLabel }: { points: Point[]; ariaLabel: strin
           <stop offset="100%" stopColor="#005b54" stopOpacity="0.02" />
         </linearGradient>
       </defs>
+      <line x1={plotL} x2={plotR} y1={(plotT + plotB) / 2} y2={(plotT + plotB) / 2} className="chart-grid" />
+      {ticks.map((tick) => (
+        <g key={tick.value}>
+          <line x1={plotL} x2={plotR} y1={tick.y} y2={tick.y} className="chart-grid" />
+          <text x={plotL - 10} y={tick.y + 4} textAnchor="end" className="chart-tick">
+            {Math.round(tick.value)} m
+          </text>
+        </g>
+      ))}
       <path d={area} fill="url(#terrain)" />
       <path
         d={line}
@@ -218,6 +247,17 @@ function ProfileChart({ points, ariaLabel }: { points: Point[]; ariaLabel: strin
         className="chart-line"
         vectorEffect="non-scaling-stroke"
       />
+      <circle cx={first[0]} cy={first[1]} r={4.5} className="chart-dot-start" />
+      <circle cx={last[0]} cy={last[1]} r={4.5} className="chart-dot-end" />
+      <text x={plotL} y={19} className="chart-axis-title">
+        {axisLabel}
+      </text>
+      <text x={plotL} y={H - 12} className="chart-axis-label">
+        {startLabel}
+      </text>
+      <text x={plotR} y={H - 12} textAnchor="end" className="chart-axis-label">
+        {endLabel}
+      </text>
     </svg>
   );
 }
@@ -944,13 +984,19 @@ export default function Home() {
                       {fill(t["result.range"], { min: minEle, max: maxEle })}
                     </span>
                   </div>
+                  <p className="body-small chart-intro">{t["result.elevationIntro"]}</p>
                   <ProfileChart
                     key={runId}
                     points={profile}
                     ariaLabel={fill(t["map.elevationAria"], { min: minEle, max: maxEle })}
+                    axisLabel={t["result.elevationAxis"]}
+                    startLabel={t["result.start"]}
+                    endLabel={t["result.end"]}
                   />
-                  <p className="body-small">
+                  <p className="body-small chart-read">
                     {fill(t["result.gainLine"], {
+                      min: minEle,
+                      max: maxEle,
                       gain: Math.round(analysis.stats.elevationGainM),
                       km: analysis.stats.distanceKm.toFixed(1),
                     })}
