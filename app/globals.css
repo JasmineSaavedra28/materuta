@@ -4005,7 +4005,8 @@ h2,
   .bottom-nav {
     border: none;
     border-radius: 20px 20px 0 0;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    height: calc(66px + env(safe-area-inset-bottom));
+    padding: 6px 8px env(safe-area-inset-bottom);
     background: var(--ink);
   }
 
