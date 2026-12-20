@@ -16,6 +16,7 @@ No sign-up: try the tool in one click.
 - Honest elevation profile: vertical scale from 0 m, 3-sample moving average and cumulative climb that adds up rises of 3 m or more.
 - Gamification: +10 Mates per analysis and +10 per kit download, stored in `localStorage`. MateRuta is a test app: the perk at Pura Aventura MDQ is not available yet.
 - Navigation: five dedicated pages (`/`, `/mates`, `/archivos`, `/salidas`, `/perfil`). On desktop, a collapsible left sidebar that remembers your choice in the browser; on phones, a fixed bottom bar.
+- "Carta de ruta" identity: sea ink, map paper, sun yellow and route orange; Petrona titles and Gabarito body text; the same palette in the map, offline kit and manifest.
 
 ## Development
 

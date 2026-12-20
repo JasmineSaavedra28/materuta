@@ -147,7 +147,7 @@ export async function buildRouteMapSvg(track: LatLon[]): Promise<string> {
     `<polyline points="${points}" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
     `<polyline points="${points}" fill="none" stroke="#e4572e" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>`,
     `<circle cx="${sx}" cy="${sy}" r="6.5" fill="#1c2a22" stroke="#ffffff" stroke-width="2.4"/>`,
-    `<circle cx="${ex}" cy="${ey}" r="6.5" fill="#006b5e" stroke="#ffffff" stroke-width="2.4"/>`,
+    `<circle cx="${ex}" cy="${ey}" r="6.5" fill="#dc4820" stroke="#ffffff" stroke-width="2.4"/>`,
     `</g>`,
     `<rect x="${MAP_W - attrW - 6}" y="${MAP_H - attrH - 6}" width="${attrW}" height="${attrH}" rx="3" fill="#ffffff" fill-opacity="0.82"/>`,
     `<text x="${MAP_W - 14}" y="${MAP_H - 13}" text-anchor="end" font-family="Trebuchet MS, Arial, sans-serif" font-size="11" fill="#1c2a22">${attr}</text>`,

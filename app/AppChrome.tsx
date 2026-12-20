@@ -60,9 +60,9 @@ function NavIcon({ id }: { id: NavIconId }) {
       ) : null}
       {id === "mates" ? (
         <>
-          <ellipse cx="12" cy="8.5" rx="4.5" ry="1.6" />
-          <path d="M7.5 8.5v4a4.5 4.5 0 0 0 9 0v-4" />
-          <path d="M13.3 8.2 15.8 3.6l1.6.8" />
+          <ellipse cx="11.5" cy="9" rx="6.6" ry="2.3" />
+          <path d="M4.9 9v4.8c0 3.9 2.9 6.8 6.6 6.8s6.6-2.9 6.6-6.8V9" />
+          <path d="M14.2 7.4 18.3 2.6l2 .9" />
         </>
       ) : null}
       {id === "files" ? (

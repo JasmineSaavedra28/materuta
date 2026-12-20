@@ -500,9 +500,9 @@ function buildKit(d: KitData): string {
   body { margin: 0; background: #e9e5d8; color: #1c2a22; font-family: Georgia, "Times New Roman", serif; font-size: 17px; line-height: 1.58; }
   .sheet { max-width: 660px; margin: 0 auto; background: #e9e5d8; min-height: 100vh; padding: 0 22px 60px; }
   header { padding: 22px 0 14px; border-bottom: 2px solid #1c2a22; }
-  header .kicker { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #17565e; }
+  header .kicker { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #0c5b4b; }
   header h1 { margin: 10px 0 4px; font-family: "Trebuchet MS", Arial, sans-serif; font-size: 30px; line-height: 1.08; letter-spacing: -.02em; }
-  header p { margin: 0; font-style: italic; font-size: 14px; color: #17565e; }
+  header p { margin: 0; font-style: italic; font-size: 14px; color: #0c5b4b; }
   .content { padding-top: 18px; }
   .stats { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(28,42,34,.45); }
   .stat { padding: 10px 12px 8px 0; border-bottom: 1px solid rgba(28,42,34,.2); }
@@ -522,7 +522,7 @@ function buildKit(d: KitData): string {
   .qr p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(28,42,34,.74); }
   .fine { font-size: 13px; color: rgba(28,42,34,.62); margin: 10px 0 0; }
   .zone { border: 1px solid rgba(28,42,34,.3); background: rgba(255,255,255,.35); padding: 12px; }
-  .zone-kind { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 13px; color: #17565e; }
+  .zone-kind { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 13px; color: #0c5b4b; }
   .zone h3 { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 14px; margin: 14px 0 4px; }
   .zone ul { margin: 0; padding-left: 18px; }
   .zone li { margin-bottom: 5px; }
@@ -531,10 +531,10 @@ function buildKit(d: KitData): string {
   .num { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(28,42,34,.15); padding-bottom: 3px; }
   .num-label { font-size: 12px; color: rgba(28,42,34,.66); }
   .num-value { font-family: "Trebuchet MS", Arial, sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .dl { display: inline-block; margin-top: 4px; padding: 10px 16px; border-radius: 999px; background: #006b5e; color: #ffffff; text-decoration: none; font-family: "Trebuchet MS", Arial, sans-serif; font-size: 14px; font-weight: 700; }
+  .dl { display: inline-block; margin-top: 4px; padding: 10px 16px; border-radius: 999px; background: #0c2624; color: #f8faf3; text-decoration: none; font-family: "Trebuchet MS", Arial, sans-serif; font-size: 14px; font-weight: 700; }
   .dl-quiet { background: transparent; border: 1px solid rgba(28,42,34,.45); color: #1c2a22; cursor: pointer; }
   footer { border-top: 1px solid rgba(28,42,34,.3); margin-top: 26px; padding-top: 12px; font-size: 13px; color: rgba(28,42,34,.64); line-height: 1.5; }
-  footer a { color: #006b5e; font-weight: 600; }
+  footer a { color: #0c5b4b; font-weight: 600; }
   @media print { body, .sheet { background: #fff; } .no-print { display: none; } h2 { break-after: avoid; } .panel { break-inside: avoid; } }
 </style>
 </head>

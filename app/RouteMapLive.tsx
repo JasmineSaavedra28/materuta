@@ -73,7 +73,7 @@ export default function RouteMapLive({
       const line = track.map(([lat, lon]) => [lat, lon] as LatLon);
 
       L.polyline(line, {
-        color: "#d4512a",
+        color: "#dc4820",
         weight: 4,
         opacity: 0.95,
         lineJoin: "round",
@@ -83,26 +83,26 @@ export default function RouteMapLive({
 
       L.circleMarker(line[0], {
         radius: 6,
-        color: "#f5fbf8",
+        color: "#f8faf3",
         weight: 2,
-        fillColor: "#1c2a22",
+        fillColor: "#0c2624",
         fillOpacity: 1,
       }).addTo(map);
 
       L.circleMarker(line[line.length - 1], {
         radius: 6,
-        color: "#f5fbf8",
+        color: "#f8faf3",
         weight: 2,
-        fillColor: "#005b54",
+        fillColor: "#dc4820",
         fillOpacity: 1,
       }).addTo(map);
 
       for (const place of places) {
         L.circleMarker([place.lat, place.lon], {
           radius: 5,
-          color: "#005b54",
+          color: "#0c5b4b",
           weight: 2,
-          fillColor: "#f5fbf8",
+          fillColor: "#f8faf3",
           fillOpacity: 1,
         })
           .addTo(map)

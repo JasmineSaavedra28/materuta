@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Archivo } from "next/font/google";
+import { Gabarito, Petrona } from "next/font/google";
 import "./globals.css";
 
-const archivo = Archivo({
+const petrona = Petrona({
   subsets: ["latin"],
-  variable: "--font-archivo",
+  variable: "--font-petrona",
+  display: "swap",
+  style: ["normal", "italic"],
+});
+
+const gabarito = Gabarito({
+  subsets: ["latin"],
+  variable: "--font-gabarito",
   display: "swap",
 });
 
@@ -32,7 +39,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#006b5e",
+  themeColor: "#0c2624",
 };
 
 export default function RootLayout({
@@ -41,7 +48,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={archivo.variable}>
+    <html lang="es" className={`${petrona.variable} ${gabarito.variable}`}>
       <head>
         <script
           id="sidebar-pref"

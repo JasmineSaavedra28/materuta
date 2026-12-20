@@ -55,8 +55,8 @@ export default function ProfileChart({
     <svg viewBox={`0 0 ${W} ${H}`} className="chart-svg" role="img" aria-label={ariaLabel}>
       <defs>
         <linearGradient id="terrain" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#005b54" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#005b54" stopOpacity="0.02" />
+          <stop offset="0%" stopColor="#0c5b4b" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#0c5b4b" stopOpacity="0.02" />
         </linearGradient>
       </defs>
       {ticks.map((tick) => (
@@ -71,8 +71,8 @@ export default function ProfileChart({
       <path
         d={line}
         fill="none"
-        stroke="#005b54"
-        strokeWidth={2.4}
+        stroke="#0c5b4b"
+        strokeWidth={2.6}
         strokeLinecap="round"
         strokeLinejoin="round"
         pathLength={1}

@@ -16,6 +16,7 @@ Sin registro: la herramienta se prueba en un clic.
 - Perfil de elevación honesto: escala vertical desde 0 m, promedio móvil de 3 muestras y subida acumulada que suma repechos de 3 m o más.
 - Gamificación: +10 Mates por análisis y +10 por descargar el kit, guardados en `localStorage`. MateRuta es una app de prueba: el beneficio en Pura Aventura MDQ todavía no está disponible.
 - Navegación: cinco páginas propias (`/`, `/mates`, `/archivos`, `/salidas`, `/perfil`). En escritorio, barra lateral izquierda colapsable que se recuerda en el navegador; en el celular, barra inferior fija.
+- Identidad "Carta de ruta": tinta de mar, papel de mapa, sol amarillo y naranja de ruta; títulos en Petrona y texto en Gabarito; la misma paleta en el mapa, el kit offline y el manifest.
 
 ## Desarrollo
 
