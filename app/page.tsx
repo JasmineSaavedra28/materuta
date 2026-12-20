@@ -15,7 +15,7 @@ import PlaceSheet from "./PlaceSheet";
 import sampleData from "./sample-data.json";
 import { copy, fill, isLang, LANGS, LANG_KEY, type Copy, type Lang } from "./i18n";
 import { localizeNumbers, localizeZone } from "./zone-i18n";
-import { matchZone, type Zone } from "./zone-lib";
+import { matchZone, ZONES, type Zone } from "./zone-lib";
 import { PHOTOGRAPHY, type Photo } from "./site-content";
 import { PwaInstallButton, PwaRegister } from "./Pwa";
 
@@ -35,6 +35,37 @@ type Sample = {
 };
 
 const SAMPLES = sampleData as Sample[];
+
+const ZONE_SEARCH: Record<string, { es: string[]; en: string[] }> = {
+  "laguna-de-los-padres": {
+    es: ["laguna", "reserva natural", "museo", "jesuitas", "san ignacio", "ruta 226", "naturaleza"],
+    en: ["lagoon", "nature reserve", "museum", "jesuits", "san ignacio", "route 226", "nature"],
+  },
+  "mar-chiquita": {
+    es: ["playa", "albufera", "biosfera", "medanos", "dunas", "balneario", "costa"],
+    en: ["beach", "lagoon", "biosphere", "dunes", "coastal", "seaside"],
+  },
+  "chapadmalal-marquesado": {
+    es: [
+      "marquesado",
+      "san eduardo",
+      "playa escondida",
+      "acantilados",
+      "medanos",
+      "camping",
+      "corredor costero",
+    ],
+    en: ["marquesado", "san eduardo", "hidden beach", "cliffs", "dunes", "camping", "coastal"],
+  },
+};
+
+function normText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
 
 type Mode = "colectivo" | "bici" | "pie" | "auto";
 
@@ -513,7 +544,10 @@ export default function Home() {
   const [runId, setRunId] = useState(0);
   const [notice, setNotice] = useState<NoticeKey | null>(null);
   const [placeId, setPlaceId] = useState<string | null>(null);
+  const [zoneQuery, setZoneQuery] = useState("");
+  const [zonePicked, setZonePicked] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const specimenRef = useRef<HTMLElement>(null);
   const sourceRef = useRef<Source | null>(null);
   const modeRef = useRef<Mode>("colectivo");
   const langRef = useRef<Lang>("es");
@@ -532,6 +566,41 @@ export default function Home() {
   const t = useMemo(() => copy(lang), [lang]);
   const numbers = useMemo(() => localizeNumbers(lang), [lang]);
   const sample = SAMPLES.find((item) => item.slug === featured) ?? SAMPLES[0];
+  const zoneEntries = useMemo(
+    () =>
+      ZONES.map((base) => {
+        const localized = localizeZone(base, lang);
+        const zoneSample = SAMPLES.find((item) => item.slug === base.id);
+        if (!zoneSample) return null;
+        return {
+          slug: base.id,
+          name: localized.name,
+          kind: localized.kind,
+          km: zoneSample.km,
+          search: normText(
+            `${localized.name} ${localized.kind} ${(ZONE_SEARCH[base.id]?.[lang] ?? []).join(" ")}`
+          ),
+        };
+      }).filter((entry): entry is NonNullable<typeof entry> => entry !== null),
+    [lang]
+  );
+  const zoneQueryNorm = normText(zoneQuery);
+  const zoneResults = useMemo(() => {
+    if (!zoneQueryNorm) return zoneEntries;
+    const tokens = zoneQueryNorm.split(/\s+/).filter(Boolean);
+    return zoneEntries.filter((entry) => tokens.every((token) => entry.search.includes(token)));
+  }, [zoneEntries, zoneQueryNorm]);
+  const pickedZone = zonePicked ? zoneEntries.find((entry) => entry.slug === zonePicked) : null;
+
+  const pickZone = useCallback((slug: string) => {
+    setFeatured(slug);
+    setZonePicked(slug);
+    const card = specimenRef.current;
+    if (card && window.matchMedia("(max-width: 940px)").matches) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    }
+  }, []);
 
   // Mantiene el idioma actual a mano para los handlers y sincroniza el <html lang>.
   useEffect(() => {
@@ -830,7 +899,83 @@ export default function Home() {
               <span className="display-second">{t["hero.line2"]}</span>
             </h1>
             <p className="supporting">{t["hero.supporting"]}</p>
-            <p className="hero-areas">{t["hero.areas"]}</p>
+
+            <div className="zone-finder">
+              <span className="field-label" id="zone-finder-label">
+                {t["hero.search"]}
+              </span>
+              <div className="zone-search">
+                <svg
+                  className="zone-search-icon"
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+                  <path
+                    d="M16.5 16.5 21 21"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <input
+                  type="text"
+                  role="searchbox"
+                  value={zoneQuery}
+                  onChange={(event) => setZoneQuery(event.target.value)}
+                  placeholder={t["zoneFinder.placeholder"]}
+                  aria-label={t["zoneFinder.searchAria"]}
+                  aria-describedby="zone-finder-help"
+                  autoComplete="off"
+                  enterKeyHint="search"
+                />
+                {zoneQuery ? (
+                  <button
+                    type="button"
+                    className="zone-clear"
+                    onClick={() => {
+                      setZoneQuery("");
+                      setZonePicked(null);
+                    }}
+                    aria-label={t["zoneFinder.clear"]}
+                  >
+                    ×
+                  </button>
+                ) : null}
+              </div>
+              <div className="zone-results" role="group" aria-labelledby="zone-finder-label">
+                {zoneResults.map((entry) => (
+                  <button
+                    key={entry.slug}
+                    type="button"
+                    className="zone-option"
+                    aria-pressed={sample.slug === entry.slug}
+                    onClick={() => pickZone(entry.slug)}
+                  >
+                    <span className="zone-option-text">
+                      <span className="zone-option-name">{entry.name}</span>
+                      <span className="zone-option-meta">
+                        {entry.kind} · {entry.km.toFixed(1)} km
+                      </span>
+                    </span>
+                    <span className="zone-option-mark" aria-hidden="true">
+                      {sample.slug === entry.slug ? "✓" : "→"}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className="zone-finder-help" id="zone-finder-help" role="status">
+                {zoneQueryNorm && zoneResults.length === 0
+                  ? t["zoneFinder.none"]
+                  : pickedZone && !zoneQueryNorm
+                    ? fill(t["zoneFinder.picked"], { name: pickedZone.name })
+                    : t["zoneFinder.help"]}
+              </p>
+            </div>
 
             <div className="field">
               <span className="field-label" id="access-label">
@@ -871,7 +1016,11 @@ export default function Home() {
             </div>
           </div>
 
-          <aside className="card card-elevated specimen" aria-label={t["specimen.aria"]}>
+          <aside
+            ref={specimenRef}
+            className="card card-elevated specimen"
+            aria-label={t["specimen.aria"]}
+          >
             <div className="specimen-head">
               <div className="segmented segmented-small" role="tablist" aria-label={t["specimen.tabs"]}>
                 {SAMPLES.map((item) => (
@@ -881,7 +1030,10 @@ export default function Home() {
                     role="tab"
                     aria-selected={item.slug === sample.slug}
                     className="segment"
-                    onClick={() => setFeatured(item.slug)}
+                    onClick={() => {
+                      setFeatured(item.slug);
+                      setZonePicked(item.slug);
+                    }}
                   >
                     {item.line}
                   </button>

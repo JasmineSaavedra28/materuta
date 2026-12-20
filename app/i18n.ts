@@ -19,8 +19,7 @@ const es = {
   "hero.line2": "Dejá menos huella.",
   "hero.supporting":
     "Tres recorridos reales de la zona, con el mapa y los números antes de salir. Elegí cómo llegás y mirá cuánto caminás y cuánto CO₂ evitás. Sin registro.",
-  "hero.areas":
-    "Zonas que cubre MateRuta: Laguna de los Padres, Mar Chiquita y Chapadmalal (El Marquesado).",
+  "hero.search": "Zonas que cubre MateRuta",
   "hero.arrive": "¿Cómo llegás?",
   "mode.colectivo": "Colectivo",
   "mode.bici": "Bici",
@@ -33,17 +32,25 @@ const es = {
   "upload.btn": "Subir tu .gpx",
   "upload.hint": "Se procesa y no se guarda.",
   "busy.analyzing": "Analizando…",
+
+  "zoneFinder.searchAria": "Buscar una zona por nombre o lugar",
+  "zoneFinder.placeholder": "Buscá por nombre o lugar",
+  "zoneFinder.help": "Tres zonas con ficha propia. Tocá una para ver su recorrido de muestra.",
+  "zoneFinder.picked": "Elegiste {name}. Su recorrido de muestra está seleccionado.",
+  "zoneFinder.none":
+    "No tenemos ficha de esa zona. Por ahora hay tres: Laguna de los Padres, Mar Chiquita y Chapadmalal. Podés subir tu .gpx igual.",
+  "zoneFinder.clear": "Limpiar búsqueda",
   "busy.recalculating": "Recalculando con este acceso…",
 
   "specimen.aria": "Recorrido de ejemplo",
   "specimen.tabs": "Elegí un recorrido",
   "specimen.distance": "Distancia",
-  "specimen.gain": "Subida",
+  "specimen.gain": "Subida acumulada",
   "specimen.onfoot": "A pie",
   "specimen.cta": "Analizar este recorrido",
 
   "result.empty":
-    "El mapa de arriba es el recorrido real: abrilo y ves el trazado completo, el tiempo a pie, la subida total y el CO₂ que ahorrás. También podés subir tu propio archivo.",
+    "El mapa de arriba es el recorrido real: abrilo y ves el trazado completo, el tiempo a pie, la subida acumulada y el CO₂ que ahorrás. También podés subir tu propio archivo.",
   "result.skeleton": "Analizando el recorrido.",
   "result.busLine": "Colectivo, línea {line}",
   "result.maps": "Ver en Google Maps",
@@ -166,8 +173,7 @@ const en: Copy = {
   "hero.line2": "Leave less trace.",
   "hero.supporting":
     "Three real walks in the area, with the map and the numbers before you go. Choose how you get there and see how far you walk and how much CO₂ you avoid. No sign-up.",
-  "hero.areas":
-    "Areas MateRuta covers: Laguna de los Padres, Mar Chiquita and Chapadmalal (El Marquesado).",
+  "hero.search": "Areas MateRuta covers",
   "hero.arrive": "How are you getting there?",
   "mode.colectivo": "Bus",
   "mode.bici": "Bike",
@@ -180,17 +186,25 @@ const en: Copy = {
   "upload.btn": "Upload your .gpx",
   "upload.hint": "Processed, never stored.",
   "busy.analyzing": "Analyzing…",
+
+  "zoneFinder.searchAria": "Search for an area by name or place",
+  "zoneFinder.placeholder": "Search by name or place",
+  "zoneFinder.help": "Three areas with a local guide. Tap one to see its sample route.",
+  "zoneFinder.picked": "You picked {name}. Its sample route is selected.",
+  "zoneFinder.none":
+    "We don't have a guide for that area yet. There are three for now: Laguna de los Padres, Mar Chiquita and Chapadmalal. You can still upload your .gpx.",
+  "zoneFinder.clear": "Clear search",
   "busy.recalculating": "Recalculating for this mode…",
 
   "specimen.aria": "Sample route",
   "specimen.tabs": "Choose a route",
   "specimen.distance": "Distance",
-  "specimen.gain": "Climb",
+  "specimen.gain": "Cumulative climb",
   "specimen.onfoot": "On foot",
   "specimen.cta": "Analyze this route",
 
   "result.empty":
-    "The map above is the real route: open it to see the full track, walking time, total climb and the CO₂ you save. You can also upload your own file.",
+    "The map above is the real route: open it to see the full track, walking time, cumulative climb and the CO₂ you save. You can also upload your own file.",
   "result.skeleton": "Analyzing the route.",
   "result.busLine": "Bus, line {line}",
   "result.maps": "View on Google Maps",

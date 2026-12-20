@@ -7,7 +7,7 @@
     "titleEn": "Laguna de los Padres",
     "placeEn": "Nature reserve, access from Route 226",
     "km": 4.86,
-    "gain": 85,
+    "gain": 31,
     "minutes": "1 h 05 min",
     "track": [
       [
@@ -412,7 +412,7 @@
     "titleEn": "Balneario Parque Mar Chiquita",
     "placeEn": "Biosphere reserve, Mar Chiquita district",
     "km": 2.13,
-    "gain": 5,
+    "gain": 0,
     "minutes": "28 min",
     "track": [
       [
@@ -593,7 +593,7 @@
     "titleEn": "El Marquesado and San Eduardo",
     "placeEn": "Chapadmalal coastal corridor",
     "km": 1.7,
-    "gain": 15,
+    "gain": 10,
     "minutes": "23 min",
     "track": [
       [
