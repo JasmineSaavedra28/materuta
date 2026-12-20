@@ -769,6 +769,12 @@ b {
   color: var(--on-surface-variant);
 }
 
+.stat-hint {
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--on-surface-variant);
+}
+
 .stat-co2 .stat-value {
   color: var(--primary);
 }

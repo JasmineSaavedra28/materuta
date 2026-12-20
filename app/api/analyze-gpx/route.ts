@@ -160,6 +160,8 @@ KIT_AXIS = {
     'en': ('Height', 'to', 'Start', 'Finish'),
 }
 axis_word, join_word, start_word, end_word = KIT_AXIS[lang]
+def round_m(v):
+    return int(math.floor(v + 0.5))
 profile_svg = ''.join([
     '<svg viewBox="0 0 ', str(W), ' ', str(H), '" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">',
     '<rect x="0" y="0" width="', str(W), '" height="', str(H), '" fill="#e9e5d8"/>',
@@ -168,7 +170,7 @@ profile_svg = ''.join([
     '<polygon fill="#17565e" fill-opacity="0.16" points="', ' '.join(coords), ' ', str(W), ',', str(H - 18), ' 0,', str(H - 18), '"/>',
     '<polyline fill="none" stroke="#17565e" stroke-width="2.4" stroke-linejoin="round" points="', ' '.join(coords), '"/>',
     '<text x="6" y="15" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">',
-    axis_word + ': ' + str(round(min_e)) + ' ' + join_word + ' ' + str(round(max_e)) + ' m</text>',
+    axis_word + ': ' + str(round_m(min(p[1] for p in profile))) + ' ' + join_word + ' ' + str(round_m(max(p[1] for p in profile))) + ' m</text>',
     '<text x="6" y="145" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">', start_word, '</text>',
     '<text x="614" y="145" text-anchor="end" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">', end_word, '</text>',
     '</svg>',
@@ -271,6 +273,7 @@ type KitCopy = {
   intro: string;
   distance: string;
   gain: string;
+  gainHint: string;
   walk: string;
   co2: string;
   hRoute: string;
@@ -308,13 +311,14 @@ const KIT: Record<Lang, KitCopy> = {
     kicker: "MateRuta · kit offline",
     intro: "Guardá esta página en el celular y abrila sin señal.",
     distance: "Distancia",
-    gain: "Subida total",
+    gain: "Subida acumulada",
+    gainHint: "suma de repechos",
     walk: "Caminata estimada",
     co2: "CO₂ evitado vs. auto",
     hRoute: "El recorrido",
     hElevation: "Perfil de elevación",
     hElevationNote:
-      "La línea muestra la altura del terreno desde la salida hasta la llegada.",
+      "Altura: de {min} a {max} m ({diff} m de diferencia). La subida acumulada ({gain} m) suma cada repecho del camino; no es una subida seguida.",
     hZone: "La zona",
     hNavigate: "Navegar",
     gpxBtn: "Descargar el recorrido (.gpx)",
@@ -350,12 +354,13 @@ const KIT: Record<Lang, KitCopy> = {
     intro: "Save this page on your phone and open it without a signal.",
     distance: "Distance",
     gain: "Total climb",
+    gainHint: "sum of every rise",
     walk: "Estimated walk",
     co2: "CO₂ avoided vs. car",
     hRoute: "The route",
     hElevation: "Elevation profile",
     hElevationNote:
-      "The line shows the ground height from start to finish.",
+      "Height: {min} to {max} m ({diff} m difference). The {gain} m cumulative climb adds up every small rise along the way; it is not one continuous climb.",
     hZone: "The area",
     hNavigate: "Navigate",
     gpxBtn: "Download the route (.gpx)",
@@ -457,6 +462,7 @@ type KitData = {
   stats: Stats;
   profileSvg: string;
   routeSvg: string;
+  profile?: [number, number][];
   qrSvg: string;
   start: string;
   end: string;
@@ -471,6 +477,17 @@ function buildKit(d: KitData): string {
   const name = escapeHtml(d.name);
   const transport = escapeHtml(d.transport);
   const date = escapeHtml(d.date);
+  const elevs = (d.profile ?? []).map((p) => p[1]);
+  const kMin = elevs.length ? Math.round(Math.min(...elevs)) : 0;
+  const kMax = elevs.length ? Math.round(Math.max(...elevs)) : 0;
+  const elevNote = escapeHtml(
+    fill(k.hElevationNote, {
+      min: kMin,
+      max: kMax,
+      diff: Math.max(0, kMax - kMin),
+      gain: Math.round(d.stats.elevationGainM),
+    })
+  );
   return `<!doctype html>
 <html lang="${d.lang}">
 <head>
@@ -493,6 +510,7 @@ function buildKit(d: KitData): string {
   .stat .label { font-size: 13px; color: rgba(28,42,34,.66); }
   .stat .value { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 22px; font-weight: 700; margin-top: 2px; letter-spacing: -.02em; }
   .stat .value small { font-size: 12px; font-weight: 500; color: rgba(28,42,34,.66); }
+  .stat .hint { font-size: 11px; line-height: 1.25; color: rgba(28,42,34,.62); margin-top: 1px; }
   h2 { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 15px; letter-spacing: -.01em; color: #1c2a22; margin: 26px 0 8px; }
   .panel { border: 1px solid rgba(28,42,34,.3); background: rgba(255,255,255,.35); padding: 12px; }
   .panel > svg { display: block; width: 100%; height: auto; }
@@ -530,7 +548,7 @@ function buildKit(d: KitData): string {
   <div class="content">
     <div class="stats">
       <div class="stat"><div class="label">${escapeHtml(k.distance)}</div><div class="value">${d.stats.distanceKm.toFixed(2)} <small>km</small></div></div>
-      <div class="stat"><div class="label">${escapeHtml(k.gain)}</div><div class="value">${Math.round(d.stats.elevationGainM)} <small>m</small></div></div>
+      <div class="stat"><div class="label">${escapeHtml(k.gain)}</div><div class="value">${Math.round(d.stats.elevationGainM)} <small>m</small></div><div class="hint">${escapeHtml(k.gainHint)}</div></div>
       <div class="stat"><div class="label">${escapeHtml(k.walk)}</div><div class="value" style="font-size:19px">${escapeHtml(d.stats.walkingTime)}</div></div>
       <div class="stat"><div class="label">${escapeHtml(k.co2)}</div><div class="value">${d.stats.co2AvoidedKg.toFixed(2)} <small>kg</small></div></div>
     </div>
@@ -539,7 +557,7 @@ function buildKit(d: KitData): string {
     <div class="panel">${d.routeSvg}</div>
 
     <h2>${escapeHtml(k.hElevation)}</h2>
-    <div class="panel">${d.profileSvg}<p class="fine">${escapeHtml(k.hElevationNote)}</p></div>
+    <div class="panel">${d.profileSvg}<p class="fine">${elevNote}</p></div>
 
     <h2>${escapeHtml(k.hZone)}</h2>
     ${zoneBlock(d.zone, d.lang)}
@@ -714,6 +732,7 @@ export async function POST(request: Request) {
       stats: parsed.stats,
       profileSvg: parsed.profileSvg,
       routeSvg: routeMapSvg,
+      profile: parsed.profile ?? [],
       qrSvg,
       start: parsed.start ?? "",
       end: parsed.end ?? "",

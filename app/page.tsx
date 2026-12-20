@@ -1003,6 +1003,7 @@ export default function Home() {
                     {fill(t["result.gainLine"], {
                       min: minEle,
                       max: maxEle,
+                      diff: Math.max(0, maxEle - minEle),
                       gain: Math.round(analysis.stats.elevationGainM),
                       km: analysis.stats.distanceKm.toFixed(1),
                     })}
@@ -1022,6 +1023,7 @@ export default function Home() {
                   <span className="stat-value">
                     {Math.round(analysis.stats.elevationGainM)} <small>m</small>
                   </span>
+                  <span className="stat-hint">{t["stat.gainHint"]}</span>
                 </div>
                 <div className="card card-filled stat">
                   <span className="label-medium">{t["stat.time"]}</span>
