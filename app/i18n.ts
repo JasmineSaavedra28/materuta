@@ -20,7 +20,7 @@ const es = {
   "hero.supporting":
     "Tres recorridos reales de la zona, con el mapa y los números antes de salir. Elegí cómo llegás y mirá cuánto caminás y cuánto CO₂ evitás. Sin registro.",
   "hero.areas":
-    "Zonas con ficha propia: Laguna de los Padres, Mar Chiquita y Chapadmalal (El Marquesado).",
+    "Zonas que cubre MateRuta: Laguna de los Padres, Mar Chiquita y Chapadmalal (El Marquesado).",
   "hero.arrive": "¿Cómo llegás?",
   "mode.colectivo": "Colectivo",
   "mode.bici": "Bici",
@@ -166,7 +166,7 @@ const en: Copy = {
   "hero.supporting":
     "Three real walks in the area, with the map and the numbers before you go. Choose how you get there and see how far you walk and how much CO₂ you avoid. No sign-up.",
   "hero.areas":
-    "Areas with local guides: Laguna de los Padres, Mar Chiquita and Chapadmalal (El Marquesado).",
+    "Areas MateRuta covers: Laguna de los Padres, Mar Chiquita and Chapadmalal (El Marquesado).",
   "hero.arrive": "How are you getting there?",
   "mode.colectivo": "Bus",
   "mode.bici": "Bike",
