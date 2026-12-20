@@ -299,6 +299,55 @@ function ProfileChart({
   );
 }
 
+function MenuSheet({
+  title,
+  closeLabel,
+  onClose,
+  children,
+}: {
+  title: string;
+  closeLabel: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+
+  const close = () => {
+    const dialog = dialogRef.current;
+    if (dialog?.open) dialog.close();
+    else onClose();
+  };
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="menu-sheet"
+      aria-labelledby="menu-sheet-title"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) close();
+      }}
+    >
+      <div className="menu-sheet-body">
+        <div className="menu-sheet-head">
+          <h2 className="title-medium" id="menu-sheet-title">
+            {title}
+          </h2>
+          <button type="button" className="menu-sheet-close" onClick={close} aria-label={closeLabel}>
+            ×
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+
 function ZoneSection({
   zone,
   numbers,
@@ -466,7 +515,7 @@ function PhotographySection({ lang }: { lang: Lang }) {
   );
 
   return (
-    <section className="gallery" aria-labelledby="gallery-title">
+    <section className="gallery" id="salidas" aria-labelledby="gallery-title">
       <div className="gallery-head">
         <h2 className="headline-small" id="gallery-title">
           {photos.length ? t["gallery.title"] : t["gallery.fallbackTitle"]}
@@ -546,6 +595,8 @@ export default function Home() {
   const [placeId, setPlaceId] = useState<string | null>(null);
   const [zoneQuery, setZoneQuery] = useState("");
   const [zonePicked, setZonePicked] = useState<string | null>(null);
+  const [menu, setMenu] = useState<"files" | "profile" | null>(null);
+  const [navActive, setNavActive] = useState<"inicio" | "mates" | "salidas">("inicio");
   const fileRef = useRef<HTMLInputElement>(null);
   const specimenRef = useRef<HTMLElement>(null);
   const sourceRef = useRef<Source | null>(null);
@@ -802,8 +853,23 @@ export default function Home() {
     // En el celular, después de bajar el kit, abrimos la ruta en Google Maps.
     const mobile =
       typeof window.matchMedia === "function" && window.matchMedia("(max-width: 720px)").matches;
-    const opened = mobile ? window.open(analysis.mapUrl, "_blank", "noopener,noreferrer") : null;
-    setNotice(mobile && opened ? "kitMaps" : "kit");
+    let opened = false;
+    if (mobile) {
+      const win = window.open(analysis.mapUrl, "_blank");
+      if (win) {
+        try {
+          win.opener = null;
+        } catch {
+          /* sin acceso a la ventana nueva */
+        }
+        opened = true;
+      } else {
+        // Si el navegador bloquea la pestaña nueva, abrimos Maps en esta misma.
+        window.location.assign(analysis.mapUrl);
+        opened = true;
+      }
+    }
+    setNotice(opened ? "kitMaps" : "kit");
   }, [analysis, addMates, kitBlobUrl]);
 
   const openKit = useCallback(() => {
@@ -833,6 +899,57 @@ export default function Home() {
     if (!analysis) return;
     window.print();
   }, [analysis]);
+
+  const scrollNow = useCallback((section: "inicio" | "mates" | "salidas") => {
+    const reduce =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
+    if (section === "inicio") {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+    document.getElementById(section)?.scrollIntoView({ behavior, block: "start" });
+  }, []);
+
+  const goToSection = useCallback(
+    (section: "inicio" | "mates" | "salidas") => {
+      setNavActive(section);
+      if (menu) {
+        setMenu(null);
+        window.setTimeout(() => scrollNow(section), 80);
+      } else {
+        scrollNow(section);
+      }
+    },
+    [menu, scrollNow]
+  );
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const ids = ["inicio", "mates", "salidas"] as const;
+    const targets = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (!targets.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let best: IntersectionObserverEntry | null = null;
+        for (const entry of entries) {
+          if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
+            best = entry;
+          }
+        }
+        if (best) {
+          const id = best.target.id;
+          if (id === "inicio" || id === "mates" || id === "salidas") setNavActive(id);
+        }
+      },
+      { rootMargin: "-35% 0px -50% 0px", threshold: [0, 0.1, 0.25, 0.5] }
+    );
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, []);
 
   const unlocked = mates >= REWARD_AT;
   const progress = Math.min(100, Math.round((mates / REWARD_AT) * 100));
@@ -892,7 +1009,7 @@ export default function Home() {
       </header>
 
       <main>
-        <section className="hero">
+        <section className="hero" id="inicio">
           <div className="hero-copy">
             <h1 className="display">
               {t["hero.line1"]}
@@ -1277,7 +1394,7 @@ export default function Home() {
           ) : null}
         </section>
 
-        <section className="mates-block" aria-labelledby="mates-title">
+        <section className="mates-block" id="mates" aria-labelledby="mates-title">
           <div className="mates-head">
             <p className="mates-kicker">{t["mates.kicker"]}</p>
             <h2 className="headline-small" id="mates-title">
@@ -1348,6 +1465,239 @@ export default function Home() {
         </span>
         <span>{t["foot.sandbox"]}</span>
       </footer>
+
+      <nav className="bottom-nav" aria-label={t["nav.aria"]}>
+        <a
+          className="bottom-nav-item"
+          href="#inicio"
+          aria-current={navActive === "inicio" ? "location" : undefined}
+          onClick={(event) => {
+            event.preventDefault();
+            goToSection("inicio");
+          }}
+        >
+          <svg
+            className="bottom-nav-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M3.5 10.5 12 3.5l8.5 7" />
+            <path d="M5.5 9.5V20h13V9.5" />
+            <path d="M10 20v-5.5h4V20" />
+          </svg>
+          <span>{t["nav.home"]}</span>
+        </a>
+        <a
+          className="bottom-nav-item"
+          href="#mates"
+          aria-current={navActive === "mates" ? "location" : undefined}
+          onClick={(event) => {
+            event.preventDefault();
+            goToSection("mates");
+          }}
+        >
+          <svg
+            className="bottom-nav-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M6.5 7.5h11A1.5 1.5 0 0 1 19 9v4.5a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 5 13.5V9a1.5 1.5 0 0 1 1.5-1.5Z" />
+            <path d="M13.5 7.5 16 3.5" />
+            <path d="M17.5 5.5 20 6.5" />
+          </svg>
+          <span>{t["nav.mates"]}</span>
+        </a>
+        <button
+          type="button"
+          className="bottom-nav-item"
+          aria-haspopup="dialog"
+          aria-expanded={menu === "files"}
+          onClick={() => setMenu("files")}
+        >
+          <svg
+            className="bottom-nav-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M12 3.5v11.5" />
+            <path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+            <path d="M4.5 19.5h15" />
+          </svg>
+          <span>{t["nav.files"]}</span>
+        </button>
+        <a
+          className="bottom-nav-item"
+          href="#salidas"
+          aria-current={navActive === "salidas" ? "location" : undefined}
+          onClick={(event) => {
+            event.preventDefault();
+            goToSection("salidas");
+          }}
+        >
+          <svg
+            className="bottom-nav-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="3.5" y="7" width="17" height="13" rx="2.5" />
+            <circle cx="12" cy="13.5" r="3.5" />
+            <path d="M8.5 7 10 4.5h4L15.5 7" />
+          </svg>
+          <span>{t["nav.outings"]}</span>
+        </a>
+        <button
+          type="button"
+          className="bottom-nav-item"
+          aria-haspopup="dialog"
+          aria-expanded={menu === "profile"}
+          onClick={() => setMenu("profile")}
+        >
+          <svg
+            className="bottom-nav-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="12" cy="8" r="3.5" />
+            <path d="M4.5 20c.8-4 3.6-6 7.5-6s6.7 2 7.5 6" />
+          </svg>
+          <span>{t["nav.profile"]}</span>
+        </button>
+      </nav>
+
+      {menu === "files" ? (
+        <MenuSheet
+          title={t["files.title"]}
+          closeLabel={t["menu.close"]}
+          onClose={() => setMenu(null)}
+        >
+          {analysis ? (
+            <>
+              <p className="menu-sheet-note">{t["files.intro"]}</p>
+              <div>
+                <p className="menu-sheet-route">{analysis.name}</p>
+                <p className="menu-sheet-sub">
+                  {fill(t["files.summary"], {
+                    km: analysis.stats.distanceKm.toFixed(1),
+                    mode: accessLine,
+                  })}
+                </p>
+              </div>
+              <div className="menu-actions">
+                <button
+                  type="button"
+                  className="btn btn-filled"
+                  onClick={() => {
+                    setMenu(null);
+                    downloadKit();
+                  }}
+                >
+                  {t["action.kit"]}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-tonal"
+                  onClick={() => {
+                    setMenu(null);
+                    downloadGpx();
+                  }}
+                >
+                  {t["action.gpx"]}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-text"
+                  onClick={() => {
+                    setMenu(null);
+                    window.setTimeout(() => printKit(), 80);
+                  }}
+                >
+                  {t["action.pdf"]}
+                </button>
+                <a
+                  className="btn btn-text"
+                  href={analysis.mapUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t["action.mapsOpen"]}
+                </a>
+              </div>
+              <p className="menu-sheet-foot">{t["files.kitNote"]}</p>
+            </>
+          ) : (
+            <>
+              <p className="menu-sheet-note">{t["files.empty"]}</p>
+              <div className="menu-actions">
+                <button
+                  type="button"
+                  className="btn btn-tonal"
+                  onClick={() => goToSection("inicio")}
+                >
+                  {t["files.choose"]}
+                </button>
+              </div>
+            </>
+          )}
+        </MenuSheet>
+      ) : null}
+
+      {menu === "profile" ? (
+        <MenuSheet
+          title={t["profile.title"]}
+          closeLabel={t["menu.close"]}
+          onClose={() => setMenu(null)}
+        >
+          <p className="menu-sheet-note">{t["profile.intro"]}</p>
+          <div className="profile-mates">
+            <div className="mates-count-row">
+              <span className="mates-count">
+                {mates} <span>{t["mates.count"]}</span>
+              </span>
+              <span className="mates-goal">{fill(t["mates.goal"], { n: REWARD_AT })}</span>
+            </div>
+            <div
+              className="progress"
+              role="progressbar"
+              aria-valuenow={Math.min(mates, REWARD_AT)}
+              aria-valuemin={0}
+              aria-valuemax={REWARD_AT}
+              aria-label={t["mates.progressAria"]}
+            >
+              <span style={{ width: `${progress}%` }} />
+            </div>
+            <p className="mates-status">
+              {unlocked ? t["mates.unlocked"] : fill(t["mates.left"], { n: REWARD_AT - mates })}
+            </p>
+          </div>
+          <dl className="profile-facts">
+            <div>
+              <dt>{t["profile.route"]}</dt>
+              <dd>{analysis ? analysis.name : t["profile.noRoute"]}</dd>
+            </div>
+            <div>
+              <dt>{t["profile.lang"]}</dt>
+              <dd>{lang === "en" ? "English" : "Español"}</dd>
+            </div>
+            <div>
+              <dt>{t["profile.install"]}</dt>
+              <dd>{t["profile.installValue"]}</dd>
+            </div>
+          </dl>
+          <div className="menu-actions">
+            <button type="button" className="btn btn-tonal" onClick={() => goToSection("mates")}>
+              {t["profile.seeMates"]}
+            </button>
+            <button type="button" className="btn btn-text" onClick={() => goToSection("salidas")}>
+              {t["profile.seeOutings"]}
+            </button>
+          </div>
+        </MenuSheet>
+      ) : null}
     </div>
   );
 }
