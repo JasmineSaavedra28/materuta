@@ -6,7 +6,7 @@ Keep this file short and current. Your coding agent reads it before every change
 
 - **Project name:** MateRuta
 - **One-line pitch:** Para quienes visitan Mar del Plata: elegí o subí una ruta GPX, mirá cuánto caminás y cuánto CO₂ evitás según llegues en colectivo, bici, a pie o auto, y descargá un kit offline para usar sin señal.
-- **Working public URL:** [Pendiente: se completa al desplegar en Vercel]
+- **Working public URL:** https://materuta.vercel.app/
 - **Team (1 to 2 builders):** Sola/o (1 builder) · proyecto `turismo`
 - **Main Challenge:** Open build (`fill-the-room`)
 - **Optional Power-Up (0 to 2, 1 recommended):** Sandbox Linux de Luxor (`luxor-sandbox`)
@@ -30,6 +30,6 @@ Describe the exact path a first-time visitor or judge takes with zero login wall
 
 ## Next 1 Milestone
 
-- **Goal:** Deploy `v1` to Vercel, get the public URL, connect tracking and verify the full flow.
-- **User signal behind it:** First-time testers should get a result with zero login in under 30 seconds; still unverified in production.
-- **Done when:** Public URL returns HTTP 200 and a sample route shows stats + Kit Offline in under 30 seconds in a clean incognito window, with tracking confirmed live.
+- **Goal:** Answer the peer feedback with a second version: ES/EN toggle, installable mobile PWA with a phone UX pass, and an access-mode picker that always wins over an in-flight analysis.
+- **User signal behind it:** Testers asked to read the interface in English, to use and install MateRuta comfortably on a phone, and noticed that tapping "Bici" during the analysis still showed "Colectivo" for bus line 221; another note expected Google Maps to open after downloading the kit on mobile.
+- **Done when:** `npm run lint` + `npm run build` clean; in production: tapping a sample and then Bici within 100 ms ends in "Llegás en bici" (CO₂ 0.44 kg, Google Maps `travelmode=bicycling`), Colectivo shows "línea 717", EN translates UI, zone sheet and kit, manifest + service worker serve the app offline, kit download on mobile opens Google Maps, and 390/360/320 px viewports have no horizontal overflow.

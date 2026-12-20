@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Archivo } from "next/font/google";
 import "./globals.css";
@@ -13,6 +13,26 @@ export const metadata: Metadata = {
   title: "MateRuta — caminá más, dejá menos huella",
   description:
     "Rutas para caminar y llegar en colectivo en Mar del Plata. Distancia, desnivel, tiempo y CO₂ evitado, con kit offline. Sin registro.",
+  applicationName: "MateRuta",
+  appleWebApp: {
+    capable: true,
+    title: "MateRuta",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#006b5e",
 };
 
 export default function RootLayout({

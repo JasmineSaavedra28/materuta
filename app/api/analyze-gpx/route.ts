@@ -1,16 +1,18 @@
 import { NextResponse } from "next/server";
 import { LuxorSandbox } from "@luxorai/sandbox";
 import QRCode from "qrcode";
-import { GENERIC_NUMBERS, matchZone, type Zone } from "../../zone-lib";
+import { copy, fill, isLang, type Lang } from "../../i18n";
+import { localizeNumbers, localizeZone } from "../../zone-i18n";
+import { matchZone, type Zone } from "../../zone-lib";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 /**
- * Python analysis + offline-kit generator. Runs inside the Luxor Linux sandbox.
+ * Python analysis. Runs inside the Luxor Linux sandbox.
  * Standard library only (xml, math, json, html, datetime) so it stays fast.
  */
-const PY_SCRIPT = `import json, math, os, html, datetime, base64
+const PY_SCRIPT = `import json, math, os, datetime, base64
 import xml.etree.ElementTree as ET
 
 def local(tag):
@@ -20,11 +22,6 @@ with open('/home/tenki/route.gpx', 'r', encoding='utf-8') as f:
     gpx_text = f.read()
 with open('/home/tenki/meta.json', 'r', encoding='utf-8') as f:
     meta = json.load(f)
-
-qr_svg = ''
-if os.path.exists('/home/tenki/qr.svg'):
-    with open('/home/tenki/qr.svg', 'r', encoding='utf-8') as f:
-        qr_svg = f.read()
 
 root = ET.fromstring(gpx_text)
 pts = []
@@ -45,7 +42,7 @@ for el in root.iter():
         pts.append((lat, lon, ele))
 
 if len(pts) < 2:
-    print(json.dumps({'ok': False, 'error': 'El archivo no tiene suficientes puntos de track.'}))
+    print(json.dumps({'ok': False, 'error': 'points'}))
     raise SystemExit(0)
 
 def haversine(a, b):
@@ -74,15 +71,21 @@ else:
 CAR_KG_PER_KM = 0.12
 SHARE_CAR = 0.75
 MODE_EMISSION = {'colectivo': 0.04, 'bici': 0.0, 'pie': 0.0, 'auto': 0.12}
-MODE_LABEL = {'colectivo': 'colectivo', 'bici': 'bici', 'pie': 'a pie', 'auto': 'auto'}
+MODE_LABEL = {
+    'es': {'colectivo': 'colectivo', 'bici': 'bici', 'pie': 'a pie', 'auto': 'auto'},
+    'en': {'colectivo': 'bus', 'bici': 'bike', 'pie': 'on foot', 'auto': 'car'},
+}
 mode = str(meta.get('mode') or 'colectivo')
 if mode not in MODE_EMISSION:
     mode = 'colectivo'
-mode_label = MODE_LABEL[mode]
+lang = str(meta.get('lang') or 'es')
+if lang not in MODE_LABEL:
+    lang = 'es'
+mode_label = MODE_LABEL[lang][mode]
 co2 = max(0.0, distance * (CAR_KG_PER_KM - MODE_EMISSION[mode]) * SHARE_CAR)
 
 name = str(meta.get('name') or 'Recorrido')
-transport = str(meta.get('transport') or 'Transporte público local')
+transport = str(meta.get('transport') or '')
 
 gpx_b64 = base64.b64encode(gpx_text.encode('utf-8')).decode('ascii')
 gpx_slug = ''.join(c if c.isalnum() else '-' for c in name.lower()).strip('-') or 'ruta'
@@ -163,12 +166,271 @@ route_svg = ''.join([
     '</svg>',
 ])
 
-kit = '''<!doctype html>
-<html lang="es">
+def fmt_coord(p):
+    return str(round(p[0], 5)) + ', ' + str(round(p[1], 5))
+
+print(json.dumps({
+    'ok': True,
+    'name': name,
+    'transport': transport,
+    'stats': {
+        'distanceKm': round(distance, 2),
+        'elevationGainM': round(gain, 1),
+        'walkingTime': walk,
+        'co2AvoidedKg': round(co2, 2),
+        'points': len(pts),
+    },
+    'mode': mode,
+    'modeLabel': mode_label,
+    'profile': profile,
+    'profileSvg': profile_svg,
+    'routeSvg': route_svg,
+    'start': fmt_coord(start),
+    'end': fmt_coord(end),
+    'gpxB64': gpx_b64,
+    'gpxSlug': gpx_slug,
+    'date': datetime.date.today().isoformat(),
+}))
+`;
+
+type AnalyzeBody = {
+  gpx?: string;
+  name?: string;
+  transport?: string;
+  mode?: string;
+  lang?: string;
+};
+
+const ACCESS_MODES = ["colectivo", "bici", "pie", "auto"] as const;
+type AccessMode = (typeof ACCESS_MODES)[number];
+
+type Stats = {
+  distanceKm: number;
+  elevationGainM: number;
+  walkingTime: string;
+  co2AvoidedKg: number;
+  points: number;
+};
+
+function decode(bytes: Uint8Array | undefined): string {
+  return bytes ? new TextDecoder().decode(bytes).trim() : "";
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+type KitCopy = {
+  title: string;
+  kicker: string;
+  intro: string;
+  distance: string;
+  gain: string;
+  walk: string;
+  co2: string;
+  hRoute: string;
+  hElevation: string;
+  hZone: string;
+  hNavigate: string;
+  gpxBtn: string;
+  gpxNote: string;
+  pdfBtn: string;
+  hArrive: string;
+  access: string;
+  start: string;
+  end: string;
+  pointsNote: string;
+  hQr: string;
+  qrNote: string;
+  footer1: string;
+  footer2Pre: string;
+  footer2Mid: string;
+  footer2Post: string;
+  zoneSee: string;
+  zoneKnow: string;
+  zoneServices: string;
+  zoneEmergency: string;
+  zoneNumbers: string;
+  zoneNoGuide: string;
+  zoneNoServices: string;
+  zoneCredit: string;
+};
+
+const KIT: Record<Lang, KitCopy> = {
+  es: {
+    title: "Kit Offline",
+    kicker: "MateRuta · kit offline",
+    intro: "Guardá esta página en el celular y abrila sin señal.",
+    distance: "Distancia",
+    gain: "Desnivel acumulado",
+    walk: "Caminata estimada",
+    co2: "CO₂ evitado vs. auto",
+    hRoute: "El recorrido",
+    hElevation: "Perfil de elevación",
+    hZone: "La zona",
+    hNavigate: "Navegar",
+    gpxBtn: "Descargar el recorrido (.gpx)",
+    gpxNote:
+      "Abrilo en Wikiloc, OsmAnd o cualquier app de mapas sin conexión: tiene el trazado completo, no el resumen del dibujo.",
+    pdfBtn: "Guardar como PDF",
+    hArrive: "Cómo llegar",
+    access: "Acceso: {mode}",
+    start: "Inicio: {value}",
+    end: "Fin: {value}",
+    pointsNote: "{n} puntos GPS registrados. Imprimí esta página si preferís el papel.",
+    hQr: "QR del recorrido",
+    qrNote:
+      "Escaneá para abrir la ruta en mapas y compartirla. Sin señal, este kit ya tiene todo lo importante.",
+    footer1:
+      "El CO₂ evitado estima el auto particular que no usaste (0,12 kg CO₂/km; 75% de los turistas de Mar del Plata llega en auto).",
+    footer2Pre: "Si subís fotos de la salida, etiquetá a",
+    footer2Mid: "y a",
+    footer2Post: "en Instagram.",
+    zoneSee: "Para ver",
+    zoneKnow: "Para saber",
+    zoneServices: "Dónde comer y comprar",
+    zoneEmergency: "Si hay una emergencia",
+    zoneNumbers: "Números útiles en Argentina",
+    zoneNoGuide:
+      "Esta ruta queda fuera de las tres zonas con ficha propia (Laguna de los Padres, Mar Chiquita y Chapadmalal), así que van solo los números generales.",
+    zoneNoServices: "OpenStreetMap no tiene comercios con datos cargados en esta zona.",
+    zoneCredit: "Datos de OpenStreetMap (ODbL); los horarios pueden cambiar.",
+  },
+  en: {
+    title: "Offline Kit",
+    kicker: "MateRuta · offline kit",
+    intro: "Save this page on your phone and open it without a signal.",
+    distance: "Distance",
+    gain: "Elevation gain",
+    walk: "Estimated walk",
+    co2: "CO₂ avoided vs. car",
+    hRoute: "The route",
+    hElevation: "Elevation profile",
+    hZone: "The area",
+    hNavigate: "Navigate",
+    gpxBtn: "Download the route (.gpx)",
+    gpxNote:
+      "Open it in Wikiloc, OsmAnd or any offline map app: it has the full track, not just the preview drawing.",
+    pdfBtn: "Save as PDF",
+    hArrive: "How to get there",
+    access: "Access: {mode}",
+    start: "Start: {value}",
+    end: "Finish: {value}",
+    pointsNote: "{n} GPS points recorded. Print this page if you prefer paper.",
+    hQr: "Route QR",
+    qrNote:
+      "Scan to open the route in maps and share it. Without a signal, this kit already has everything important.",
+    footer1:
+      "Avoided CO₂ estimates the private car you didn't use (0.12 kg CO₂/km; 75% of Mar del Plata tourists arrive by car).",
+    footer2Pre: "If you post photos from the outing, tag",
+    footer2Mid: "and",
+    footer2Post: "on Instagram.",
+    zoneSee: "See",
+    zoneKnow: "Good to know",
+    zoneServices: "Where to eat and shop",
+    zoneEmergency: "In an emergency",
+    zoneNumbers: "Useful numbers in Argentina",
+    zoneNoGuide:
+      "This route is outside the three areas with a local guide (Laguna de los Padres, Mar Chiquita and Chapadmalal), so only general numbers are included.",
+    zoneNoServices: "OpenStreetMap has no shops with loaded details in this area.",
+    zoneCredit: "OpenStreetMap data (ODbL); hours may change.",
+  },
+};
+
+function numbersHtml(lang: Lang): string {
+  return `<div class="nums">${localizeNumbers(lang)
+    .map(
+      (item) =>
+        `<div class="num"><span class="num-label">${escapeHtml(item.label)}</span><span class="num-value">${escapeHtml(
+          item.number
+        )}</span></div>`
+    )
+    .join("")}</div>`;
+}
+
+/** Bloque de "La zona" que viaja adentro del kit offline. `zone` ya viene traducida. */
+function zoneBlock(zone: Zone | null, lang: Lang): string {
+  const k = KIT[lang];
+  const numbers = numbersHtml(lang);
+
+  if (!zone) {
+    return `<div class="zone">
+      <div class="zone-kind">${escapeHtml(k.zoneNumbers)}</div>
+      <p class="fine">${escapeHtml(k.zoneNoGuide)}</p>
+      ${numbers}
+    </div>`;
+  }
+
+  const attractions = zone.attractions
+    .map(
+      (item) =>
+        `<li><b>${escapeHtml(item.name)}</b><br><span>${escapeHtml(item.note)}</span></li>`
+    )
+    .join("");
+  const facts = zone.facts.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+  const services = zone.services.length
+    ? `<h3>${escapeHtml(k.zoneServices)}</h3>
+       <ul>${zone.services
+         .map(
+           (item) =>
+             `<li><b>${escapeHtml(item.name)}</b><br><span>${escapeHtml(
+               [item.kind, item.hours, item.phone, item.note].filter(Boolean).join(" · ")
+             )}</span></li>`
+         )
+         .join("")}</ul>
+       <p class="fine">${escapeHtml(k.zoneCredit)}</p>`
+    : `<h3>${escapeHtml(k.zoneServices)}</h3>
+       <p class="fine">${escapeHtml(k.zoneNoServices)}</p>`;
+  const emergencies = zone.emergencies.length
+    ? `<ul>${zone.emergencies.map((item) => `<li>${escapeHtml(item.name)}</li>`).join("")}</ul>`
+    : "";
+
+  return `<div class="zone">
+    <div class="zone-kind">${escapeHtml(zone.name)} · ${escapeHtml(zone.kind)}</div>
+    <h3>${escapeHtml(k.zoneSee)}</h3>
+    <ul>${attractions}</ul>
+    <h3>${escapeHtml(k.zoneKnow)}</h3>
+    <ul>${facts}</ul>
+    ${services}
+    <h3>${escapeHtml(k.zoneEmergency)}</h3>
+    ${emergencies}
+    <p class="fine">${escapeHtml(zone.emergencyNote)}</p>
+    ${numbers}
+  </div>`;
+}
+
+type KitData = {
+  lang: Lang;
+  name: string;
+  transport: string;
+  modeLabel: string;
+  stats: Stats;
+  profileSvg: string;
+  routeSvg: string;
+  qrSvg: string;
+  start: string;
+  end: string;
+  gpxB64: string;
+  gpxSlug: string;
+  date: string;
+  zone: Zone | null;
+};
+
+function buildKit(d: KitData): string {
+  const k = KIT[d.lang];
+  const name = escapeHtml(d.name);
+  const transport = escapeHtml(d.transport);
+  const date = escapeHtml(d.date);
+  return `<!doctype html>
+<html lang="${d.lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kit Offline · %%NAME%%</title>
+<title>${k.title} · ${name}</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
@@ -215,210 +477,103 @@ kit = '''<!doctype html>
 <body>
 <div class="sheet">
   <header>
-    <div class="kicker">MateRuta · kit offline · %%DATE%%</div>
-    <h1>%%NAME%%</h1>
-    <p>Guardá esta página en el celular y abrila sin señal.</p>
+    <div class="kicker">${k.kicker} · ${date}</div>
+    <h1>${name}</h1>
+    <p>${escapeHtml(k.intro)}</p>
   </header>
   <div class="content">
     <div class="stats">
-      <div class="stat"><div class="label">Distancia</div><div class="value">%%DISTANCE%% <small>km</small></div></div>
-      <div class="stat"><div class="label">Desnivel acumulado</div><div class="value">%%ELEV%% <small>m</small></div></div>
-      <div class="stat"><div class="label">Caminata estimada</div><div class="value" style="font-size:19px">%%WALK%%</div></div>
-      <div class="stat"><div class="label">CO₂ evitado vs. auto</div><div class="value">%%CO2%% <small>kg</small></div></div>
+      <div class="stat"><div class="label">${escapeHtml(k.distance)}</div><div class="value">${d.stats.distanceKm.toFixed(2)} <small>km</small></div></div>
+      <div class="stat"><div class="label">${escapeHtml(k.gain)}</div><div class="value">${Math.round(d.stats.elevationGainM)} <small>m</small></div></div>
+      <div class="stat"><div class="label">${escapeHtml(k.walk)}</div><div class="value" style="font-size:19px">${escapeHtml(d.stats.walkingTime)}</div></div>
+      <div class="stat"><div class="label">${escapeHtml(k.co2)}</div><div class="value">${d.stats.co2AvoidedKg.toFixed(2)} <small>kg</small></div></div>
     </div>
 
-    <h2>El recorrido</h2>
-    <div class="panel">%%MAP%%</div>
+    <h2>${escapeHtml(k.hRoute)}</h2>
+    <div class="panel">${d.routeSvg}</div>
 
-    <h2>Perfil de elevación</h2>
-    <div class="panel">%%PROFILE%%</div>
+    <h2>${escapeHtml(k.hElevation)}</h2>
+    <div class="panel">${d.profileSvg}</div>
 
-    <h2>La zona</h2>
-    %%ZONE%%
+    <h2>${escapeHtml(k.hZone)}</h2>
+    ${zoneBlock(d.zone, d.lang)}
 
-    <h2>Navegar</h2>
+    <h2>${escapeHtml(k.hNavigate)}</h2>
     <div class="panel">
-      <a class="dl" href="data:application/gpx+xml;base64,%%GPXDATA%%" download="%%GPXNAME%%.gpx">Descargar el recorrido (.gpx)</a>
-      <p class="fine">Abrilo en Wikiloc, OsmAnd o cualquier app de mapas sin conexión: tiene el trazado completo, no el resumen del dibujo.</p>
-      <p class="fine no-print"><button class="dl dl-quiet" type="button" onclick="window.print()">Guardar como PDF</button></p>
+      <a class="dl" href="data:application/gpx+xml;base64,${d.gpxB64}" download="${escapeHtml(d.gpxSlug)}.gpx">${escapeHtml(k.gpxBtn)}</a>
+      <p class="fine">${escapeHtml(k.gpxNote)}</p>
+      <p class="fine no-print"><button class="dl dl-quiet" type="button" onclick="window.print()">${escapeHtml(k.pdfBtn)}</button></p>
     </div>
 
-    <h2>Cómo llegar</h2>
+    <h2>${escapeHtml(k.hArrive)}</h2>
     <div class="panel">
-      <div class="transport">%%TRANSPORT%%</div>
-      <div class="coords">Acceso: %%MODE%%</div>
-      <div class="coords">Inicio: %%START%%</div>
-      <div class="coords">Fin: %%END%%</div>
-      <p class="fine">%%POINTS%% puntos GPS registrados. Imprimí esta página si preferís el papel.</p>
+      <div class="transport">${transport}</div>
+      <div class="coords">${escapeHtml(fill(k.access, { mode: d.modeLabel }))}</div>
+      <div class="coords">${escapeHtml(fill(k.start, { value: d.start }))}</div>
+      <div class="coords">${escapeHtml(fill(k.end, { value: d.end }))}</div>
+      <p class="fine">${escapeHtml(fill(k.pointsNote, { n: d.stats.points }))}</p>
     </div>
 
-    <h2>QR del recorrido</h2>
+    <h2>${escapeHtml(k.hQr)}</h2>
     <div class="panel qr">
-      <div class="svg">%%QR%%</div>
-      <p>Escaneá para abrir la ruta en mapas y compartirla. Sin señal, este kit ya tiene todo lo importante.</p>
+      <div class="svg">${d.qrSvg}</div>
+      <p>${escapeHtml(k.qrNote)}</p>
     </div>
 
     <footer>
-      <p>MateRuta · %%DATE%% · El CO₂ evitado estima el auto particular que no usaste (0,12 kg CO₂/km; 75%
-      de los turistas de Mar del Plata llega en auto).</p>
-      <p>Si subís fotos de la salida, etiquetá a
-      <a href="https://www.instagram.com/pura.aventura.mdq/">@pura.aventura.mdq</a> y a
-      <a href="https://www.instagram.com/jaz_saavedra/">@jaz_saavedra</a> en Instagram.</p>
+      <p>MateRuta · ${date} · ${escapeHtml(k.footer1)}</p>
+      <p>${escapeHtml(k.footer2Pre)}
+      <a href="https://www.instagram.com/pura.aventura.mdq/">@pura.aventura.mdq</a> ${escapeHtml(k.footer2Mid)}
+      <a href="https://www.instagram.com/jaz_saavedra/">@jaz_saavedra</a> ${escapeHtml(k.footer2Post)}</p>
     </footer>
   </div>
 </div>
 </body>
-</html>'''
-
-def fmt_coord(p):
-    return str(round(p[0], 5)) + ', ' + str(round(p[1], 5))
-
-replacements = {
-    '%%NAME%%': html.escape(name),
-    '%%TRANSPORT%%': html.escape(transport),
-    '%%DISTANCE%%': str(round(distance, 2)),
-    '%%ELEV%%': str(round(gain, 1)),
-    '%%WALK%%': walk,
-    '%%CO2%%': str(round(co2, 2)),
-    '%%PROFILE%%': profile_svg,
-    '%%MAP%%': route_svg,
-    '%%ZONE%%': str(meta.get('zoneHtml') or ''),
-    '%%GPXDATA%%': gpx_b64,
-    '%%GPXNAME%%': gpx_slug,
-    '%%MODE%%': html.escape(mode_label),
-    '%%START%%': fmt_coord(start),
-    '%%END%%': fmt_coord(end),
-    '%%POINTS%%': str(len(pts)),
-    '%%QR%%': qr_svg,
-    '%%DATE%%': datetime.date.today().isoformat(),
-}
-for key, value in replacements.items():
-    kit = kit.replace(key, value)
-
-print(json.dumps({
-    'ok': True,
-    'name': name,
-    'transport': transport,
-    'stats': {
-        'distanceKm': round(distance, 2),
-        'elevationGainM': round(gain, 1),
-        'walkingTime': walk,
-        'co2AvoidedKg': round(co2, 2),
-        'points': len(pts),
-    },
-    'mode': mode,
-    'modeLabel': mode_label,
-    'profile': profile,
-    'kitHtml': kit,
-}))
-`;
-
-type AnalyzeBody = {
-  gpx?: string;
-  name?: string;
-  transport?: string;
-  mode?: string;
-};
-
-const ACCESS_MODES = ["colectivo", "bici", "pie", "auto"] as const;
-type AccessMode = (typeof ACCESS_MODES)[number];
-
-function decode(bytes: Uint8Array | undefined): string {
-  return bytes ? new TextDecoder().decode(bytes).trim() : "";
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-/** Bloque de "La zona" que viaja adentro del kit offline. */
-function zoneBlock(zone: Zone | null): string {
-  const numbers = `<div class="nums">${GENERIC_NUMBERS.map(
-    (item) =>
-      `<div class="num"><span class="num-label">${escapeHtml(item.label)}</span><span class="num-value">${escapeHtml(
-        item.number
-      )}</span></div>`
-  ).join("")}</div>`;
-
-  if (!zone) {
-    return `<div class="zone">
-      <div class="zone-kind">Números útiles en Argentina</div>
-      <p class="fine">Esta ruta queda fuera de las tres zonas con ficha propia (Laguna de los Padres, Mar Chiquita y Chapadmalal), así que van solo los números generales.</p>
-      ${numbers}
-    </div>`;
-  }
-
-  const attractions = zone.attractions
-    .map(
-      (item) =>
-        `<li><b>${escapeHtml(item.name)}</b><br><span>${escapeHtml(item.note)}</span></li>`
-    )
-    .join("");
-  const facts = zone.facts.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
-  const services = zone.services.length
-    ? `<h3>Dónde comer y comprar</h3>
-       <ul>${zone.services
-         .map(
-           (item) =>
-             `<li><b>${escapeHtml(item.name)}</b><br><span>${escapeHtml(
-               [item.kind, item.hours, item.phone, item.note].filter(Boolean).join(" · ")
-             )}</span></li>`
-         )
-         .join("")}</ul>
-       <p class="fine">Datos de OpenStreetMap (ODbL); los horarios pueden cambiar.</p>`
-    : `<h3>Dónde comer y comprar</h3>
-       <p class="fine">OpenStreetMap no tiene comercios con datos cargados en esta zona.</p>`;
-  const emergencies = zone.emergencies.length
-    ? `<ul>${zone.emergencies.map((item) => `<li>${escapeHtml(item.name)}</li>`).join("")}</ul>`
-    : "";
-
-  return `<div class="zone">
-    <div class="zone-kind">${escapeHtml(zone.name)} · ${escapeHtml(zone.kind)}</div>
-    <h3>Para ver</h3>
-    <ul>${attractions}</ul>
-    <h3>Para saber</h3>
-    <ul>${facts}</ul>
-    ${services}
-    <h3>Si hay una emergencia</h3>
-    ${emergencies}
-    <p class="fine">${escapeHtml(zone.emergencyNote)}</p>
-    ${numbers}
-  </div>`;
+</html>`;
 }
 
 export async function POST(request: Request) {
-  let body: AnalyzeBody;
+  let body: AnalyzeBody = {};
   try {
     body = (await request.json()) as AnalyzeBody;
   } catch {
-    return NextResponse.json({ ok: false, error: "Pedido inválido." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: copy("es")["srv.bad"] }, { status: 400 });
   }
+
+  const lang: Lang = isLang(body.lang) ? body.lang : "es";
+  const t = copy(lang);
 
   const gpx = typeof body.gpx === "string" ? body.gpx.trim() : "";
   if (!gpx || gpx.length < 50) {
-    return NextResponse.json({ ok: false, error: "Falta el archivo GPX." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: t["srv.noGpx"] }, { status: 400 });
   }
 
   const name = (typeof body.name === "string" && body.name.trim() ? body.name : "Mi recorrido").slice(0, 120);
-  const transport = (
-    typeof body.transport === "string" && body.transport.trim()
-      ? body.transport
-      : "Transporte público local"
-  ).slice(0, 120);
-
   const mode: AccessMode = (ACCESS_MODES as readonly string[]).includes(body.mode ?? "")
     ? (body.mode as AccessMode)
     : "colectivo";
+  const fallbackTransport: Record<Lang, Record<AccessMode, string>> = {
+    es: {
+      colectivo: "Llegás en colectivo",
+      bici: "Llegás en bici",
+      pie: "Llegás caminando",
+      auto: "Llegás en auto",
+    },
+    en: {
+      colectivo: "You arrive by bus",
+      bici: "You arrive by bike",
+      pie: "You arrive on foot",
+      auto: "You arrive by car",
+    },
+  };
+  const transport = (
+    typeof body.transport === "string" && body.transport.trim()
+      ? body.transport
+      : fallbackTransport[lang][mode]
+  ).slice(0, 120);
 
   if (!process.env.LUXOR_API_KEY && !process.env.LUXOR_AUTH_TOKEN) {
-    return NextResponse.json(
-      { ok: false, error: "Falta configurar LUXOR_API_KEY en el servidor." },
-      { status: 500 }
-    );
+    return NextResponse.json({ ok: false, error: t["srv.noKey"] }, { status: 500 });
   }
 
   try {
@@ -431,7 +586,7 @@ export async function POST(request: Request) {
       destination
     )}`;
 
-    // Bounding box of the track, plus a light track for the map (no API key needed).
+    // Light track for the interactive map (no API key needed).
     const tags = gpx.match(/<trkpt\b[^>]*>/gi) ?? [];
     const full: [number, number][] = [];
     for (const tag of tags.slice(0, 4000)) {
@@ -444,6 +599,9 @@ export async function POST(request: Request) {
     const track: [number, number][] = full
       .filter((_, index) => index % step === 0 || index === full.length - 1)
       .map(([lat, lon]) => [Number(lat.toFixed(5)), Number(lon.toFixed(5))]);
+
+    const rawZone = matchZone(track);
+    const zone = rawZone ? localizeZone(rawZone, lang) : null;
 
     const qrSvg = await QRCode.toString(mapUrl, {
       type: "svg",
@@ -458,7 +616,7 @@ export async function POST(request: Request) {
     await session.writeFile("/home/tenki/route.gpx", gpx);
     await session.writeFile(
       "/home/tenki/meta.json",
-      JSON.stringify({ name, transport, mode, zoneHtml: zoneBlock(matchZone(track)) })
+      JSON.stringify({ name, transport, mode, lang, zoneHtml: zoneBlock(zone, lang) })
     );
     await session.writeFile("/home/tenki/qr.svg", qrSvg);
     await session.writeFile("/home/tenki/analyze.py", PY_SCRIPT);
@@ -472,18 +630,65 @@ export async function POST(request: Request) {
     }
 
     const stdout = decode(run.stdout);
-    const parsed = JSON.parse(stdout) as { ok?: boolean; error?: string; [key: string]: unknown };
+    const parsed = JSON.parse(stdout) as {
+      ok?: boolean;
+      error?: string;
+      name?: string;
+      transport?: string;
+      stats?: Stats;
+      mode?: AccessMode;
+      modeLabel?: string;
+      profile?: [number, number][];
+      profileSvg?: string;
+      routeSvg?: string;
+      start?: string;
+      end?: string;
+      gpxB64?: string;
+      gpxSlug?: string;
+      date?: string;
+    };
 
     if (!parsed.ok) {
-      return NextResponse.json(parsed, { status: 422 });
+      const message = parsed.error === "points" ? t["srv.points"] : t["err.default"];
+      return NextResponse.json({ ok: false, error: message }, { status: 422 });
     }
 
-    return NextResponse.json({ ...parsed, mapUrl, track, qrSvg });
+    if (!parsed.stats || !parsed.profileSvg || !parsed.routeSvg || !parsed.gpxB64) {
+      throw new Error("respuesta incompleta del sandbox");
+    }
+
+    const resolvedMode: AccessMode = parsed.mode && ACCESS_MODES.includes(parsed.mode) ? parsed.mode : mode;
+    const kitHtml = buildKit({
+      lang,
+      name: parsed.name ?? name,
+      transport: parsed.transport || transport,
+      modeLabel: parsed.modeLabel ?? resolvedMode,
+      stats: parsed.stats,
+      profileSvg: parsed.profileSvg,
+      routeSvg: parsed.routeSvg,
+      qrSvg,
+      start: parsed.start ?? "",
+      end: parsed.end ?? "",
+      gpxB64: parsed.gpxB64,
+      gpxSlug: parsed.gpxSlug ?? "ruta",
+      date: parsed.date ?? new Date().toISOString().slice(0, 10),
+      zone,
+    });
+
+    return NextResponse.json({
+      ok: true,
+      name: parsed.name ?? name,
+      transport: parsed.transport || transport,
+      mode: resolvedMode,
+      stats: parsed.stats,
+      profile: parsed.profile ?? [],
+      track,
+      kitHtml,
+      mapUrl,
+      qrSvg,
+    });
   } catch (error) {
     console.error("analyze-gpx failed:", error);
-    return NextResponse.json(
-      { ok: false, error: "No pudimos procesar la ruta en el sandbox. Probá de nuevo en un momento." },
-      { status: 500 }
-    );
+    return NextResponse.json({ ok: false, error: t["srv.failed"] }, { status: 500 });
   }
 }

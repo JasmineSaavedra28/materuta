@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { copy, fill, type Lang } from "./i18n";
 import type { Zone, ZoneAttraction } from "./zone-lib";
 
 type Photo = {
@@ -35,15 +36,18 @@ function shorten(text: string, limit = 360): string {
 export default function PlaceSheet({
   place,
   zone,
+  lang,
   onClose,
 }: {
   place: ZoneAttraction;
   zone: Zone;
+  lang: Lang;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [photos, setPhotos] = useState<Photo[] | null>(null);
   const [wiki, setWiki] = useState<Wiki | null>(null);
+  const t = copy(lang);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -119,8 +123,9 @@ export default function PlaceSheet({
       })
       .catch(() => setPhotos([]));
 
+    const host = lang === "en" ? "en.wikipedia.org" : "es.wikipedia.org";
     const title = zone.wiki.replaceAll(" ", "_");
-    fetch(`https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`, {
+    fetch(`https://${host}/api/rest_v1/page/summary/${encodeURIComponent(title)}`, {
       signal: controller.signal,
     })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error("wiki"))))
@@ -137,7 +142,7 @@ export default function PlaceSheet({
             extract: json.extract,
             url:
               json.content_urls?.desktop?.page ??
-              `https://es.wikipedia.org/wiki/${encodeURIComponent(title)}`,
+              `https://${host}/wiki/${encodeURIComponent(title)}`,
             thumb: json.thumbnail?.source ?? null,
           });
         }
@@ -145,7 +150,7 @@ export default function PlaceSheet({
       .catch(() => setWiki(null));
 
     return () => controller.abort();
-  }, [place.lat, place.lon, place.name, zone.wiki, zone.name]);
+  }, [place.lat, place.lon, place.name, zone.wiki, zone.name, lang]);
 
   const hero = photos?.[0] ?? null;
   const strip = photos?.slice(1) ?? [];
@@ -174,16 +179,16 @@ export default function PlaceSheet({
           <div className="place-photo">
             <img
               src={hero ? hero.thumb : (wikiPhoto as string)}
-              alt={`Foto de ${place.name}`}
+              alt={fill(t["place.photoAlt"], { name: place.name })}
               decoding="async"
             />
             {hero ? (
               <a className="place-credit" href={hero.page} target="_blank" rel="noreferrer">
-                Foto: {hero.author} · {hero.license} · Wikimedia Commons
+                {fill(t["place.photoCredit"], { author: hero.author, license: hero.license })}
               </a>
             ) : (
               <a className="place-credit" href={wiki?.url ?? "#"} target="_blank" rel="noreferrer">
-                Foto de Wikipedia · Wikimedia Commons
+                {t["place.wikiPhoto"]}
               </a>
             )}
           </div>
@@ -198,10 +203,10 @@ export default function PlaceSheet({
 
           {wiki ? (
             <div className="place-wiki">
-              <h3 className="label-large">De Wikipedia: {wiki.title}</h3>
+              <h3 className="label-large">{fill(t["place.wikiTitle"], { title: wiki.title })}</h3>
               <p>{shorten(wiki.extract)}</p>
               <a href={wiki.url} target="_blank" rel="noreferrer">
-                Leer «{wiki.title}» en Wikipedia
+                {fill(t["place.wikiLink"], { title: wiki.title })}
               </a>
             </div>
           ) : null}
@@ -221,21 +226,23 @@ export default function PlaceSheet({
 
           <div className="place-actions">
             <a className="btn btn-filled" href={walking} target="_blank" rel="noreferrer">
-              Cómo llegar
+              {t["place.directions"]}
             </a>
             <a className="btn btn-text" href={osm} target="_blank" rel="noreferrer">
-              Abrir en el mapa
+              {t["place.openMap"]}
             </a>
           </div>
 
           <p className="place-foot">
-            Coordenadas {place.lat.toFixed(5)}, {place.lon.toFixed(5)}. Los datos del lugar salen de
-            OpenStreetMap y Wikipedia.
+            {fill(t["place.foot"], {
+              lat: place.lat.toFixed(5),
+              lon: place.lon.toFixed(5),
+            })}
           </p>
         </div>
       </div>
 
-      <button type="button" className="place-close" onClick={close} aria-label="Cerrar ficha">
+      <button type="button" className="place-close" onClick={close} aria-label={t["place.close"]}>
         ✕
       </button>
     </dialog>

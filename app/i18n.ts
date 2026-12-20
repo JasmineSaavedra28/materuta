@@ -1,0 +1,296 @@
+/**
+ * Interfaz en español e inglés. El español es el idioma base y el inglés se
+ * activa desde el selector del encabezado (se recuerda en el navegador).
+ */
+export type Lang = "es" | "en";
+
+export const LANGS: Lang[] = ["es", "en"];
+export const LANG_KEY = "materuta_lang";
+
+const es = {
+  "lang.label": "Idioma",
+  "lang.es": "ES",
+  "lang.en": "EN",
+  "install.label": "Instalar app",
+  "install.aria": "Instalar MateRuta en este dispositivo",
+  "mates.chipAria": "{n} Mates",
+
+  "hero.line1": "Caminá más.",
+  "hero.line2": "Dejá menos huella.",
+  "hero.supporting":
+    "Tres recorridos reales de la zona, con el mapa y los números antes de salir. Elegí cómo llegás y mirá cuánto caminás y cuánto CO₂ evitás. Sin registro.",
+  "hero.areas":
+    "Zonas con ficha propia: Laguna de los Padres, Mar Chiquita y Chapadmalal (El Marquesado).",
+  "hero.arrive": "¿Cómo llegás?",
+  "mode.colectivo": "Colectivo",
+  "mode.bici": "Bici",
+  "mode.pie": "A pie",
+  "mode.auto": "Auto",
+  "modeText.colectivo": "Llegás en colectivo",
+  "modeText.bici": "Llegás en bici",
+  "modeText.pie": "Llegás caminando",
+  "modeText.auto": "Llegás en auto",
+  "upload.btn": "Subir tu .gpx",
+  "upload.hint": "Se procesa y no se guarda.",
+  "busy.analyzing": "Analizando…",
+  "busy.recalculating": "Recalculando con este acceso…",
+
+  "specimen.aria": "Recorrido de ejemplo",
+  "specimen.tabs": "Elegí un recorrido",
+  "specimen.distance": "Distancia",
+  "specimen.gain": "Desnivel",
+  "specimen.onfoot": "A pie",
+  "specimen.cta": "Analizar este recorrido",
+
+  "result.empty":
+    "El mapa de arriba es el recorrido real: abrilo y ves el trazado completo, el tiempo a pie, el desnivel y el CO₂ que ahorrás. También podés subir tu propio archivo.",
+  "result.skeleton": "Analizando el recorrido.",
+  "result.busLine": "Colectivo, línea {line}",
+  "result.maps": "Ver en Google Maps",
+  "result.elevation": "Perfil de elevación",
+  "result.range": "{min} a {max} m",
+  "result.gainLine": "{gain} m de desnivel en {km} km.",
+  "stat.distance": "Distancia",
+  "stat.gain": "Desnivel",
+  "stat.time": "Tiempo a pie",
+  "stat.co2": "CO₂ evitado",
+  "action.pdf": "Guardar PDF con el mapa",
+  "action.kit": "Descargar kit offline",
+  "action.gpx": "Descargar .gpx",
+  "action.viewKit": "Ver kit",
+  "action.other": "Analizar otra ruta",
+  "action.mapsOpen": "Abrir en Google Maps",
+  "notice.kit": "Kit descargado. Está en tu carpeta de descargas y funciona sin señal.",
+  "notice.kitMaps": "Kit descargado. Funciona sin señal.",
+  "notice.kitOpen":
+    "Kit abierto en otra pestaña. Guardalo con Ctrl+S si querés tenerlo a mano.",
+  "notice.kitBlocked":
+    "El navegador bloqueó la pestaña nueva. Habilitala o usá el botón de descarga.",
+  "notice.gpx": "Recorrido .gpx descargado. Abrilo en Wikiloc, OsmAnd o Google Earth.",
+  "print.qrNote":
+    "Escaneá el QR para abrir el recorrido en el celular. El archivo .gpx completo se descarga desde el kit offline.",
+  "footnote.auto":
+    "Yendo en auto no evitás CO₂: el número queda en cero y sirve como comparación. Probá colectivo, bici o a pie para ver la diferencia.",
+  "footnote.co2":
+    "El CO₂ evitado compara este viaje con el auto particular: 0,12 kg por km, y el 75% de los turistas de Mar del Plata llega en auto.",
+  "community.pre": "¿Saliste a caminar? Subí tu foto y etiquetá a",
+  "community.mid": "o",
+  "community.post": ". Las buscamos ahí.",
+
+  "zone.title": "La zona",
+  "zone.numbersTitle": "Números útiles en Argentina",
+  "zone.see": "Para ver",
+  "zone.know": "Para saber",
+  "zone.emergency": "Si hay una emergencia",
+  "zone.hint": "Tocá un lugar para ver foto y datos.",
+  "zone.noZoneNote":
+    "Esta ruta no está en las tres zonas con ficha propia. Estos números sirven en todo el país.",
+  "zone.services": "Dónde comer y comprar",
+  "zone.servicesLive": "Datos de OpenStreetMap, pueden cambiar. Para verlos al día:",
+  "zone.mapsLink": "abrí la zona en Google Maps",
+
+  "mates.kicker": "Programa de Mates",
+  "mates.title": "Tus Mates",
+  "mates.intro":
+    "Caminar suma. Cada ruta que analizás o kit que descargás te da Mates, y a los {n} se canjean por un beneficio en las salidas de Pura Aventura MDQ, el emprendimiento de Fernanda en Mar del Plata. Se guardan en este navegador, sin cuenta.",
+  "mates.goal": "Meta {n}",
+  "mates.unlocked":
+    "Llegaste a la meta. Escribile a Pura Aventura por Instagram para coordinar el beneficio.",
+  "mates.left": "Te faltan {n} Mates para el beneficio.",
+  "mates.count": "Mates",
+  "mates.progressAria": "Progreso hacia el beneficio",
+  "mates.step1": "Por cada ruta que analizás.",
+  "mates.step2": "Por cada kit offline que descargás.",
+  "mates.step3": "Para canjear en Pura Aventura MDQ.",
+  "mates.note":
+    "Los descuentos los está definiendo Fernanda. Cuando estén, se canjean en una salida mostrando este contador.",
+  "mates.link": "Conocé Pura Aventura MDQ",
+
+  "gallery.title": "Las salidas, en fotos",
+  "gallery.fallbackTitle": "Fotos de las salidas",
+  "gallery.credit": "Fotos de {instagram} en las salidas de {venture}.",
+  "gallery.tag": "¿Fuiste? Etiquetá a {venture} en tus fotos.",
+  "gallery.fallback1":
+    "Acá van las fotos que saca Jaz Saavedra en las salidas de {venture}. Por ahora están en {instagram}.",
+  "gallery.fallback2":
+    "Para caminar en grupo, {venture} es el emprendimiento de Fernanda, coordinadora de salidas en Mar del Plata.",
+
+  "foot.version": "versión 2 · General Pueyrredón",
+  "foot.sandbox": "Rutas procesadas en un sandbox Linux de Luxor",
+
+  "place.photoAlt": "Foto de {name}",
+  "place.photoCredit": "Foto: {author} · {license} · Wikimedia Commons",
+  "place.wikiPhoto": "Foto de Wikipedia · Wikimedia Commons",
+  "place.wikiTitle": "De Wikipedia: {title}",
+  "place.wikiLink": "Leer «{title}» en Wikipedia",
+  "place.directions": "Cómo llegar",
+  "place.openMap": "Abrir en el mapa",
+  "place.foot":
+    "Coordenadas {lat}, {lon}. Los datos del lugar salen de OpenStreetMap y Wikipedia.",
+  "place.close": "Cerrar ficha",
+
+  "map.aria": "Mapa con el trazado de {name}. Salida en negro, llegada en verde azulado.",
+  "map.elevationAria": "Perfil de elevación entre {min} y {max} metros",
+
+  "err.file": "Subí un archivo .gpx exportado de Wikiloc o Strava.",
+  "err.sample": "No pudimos cargar el recorrido de ejemplo. Probá de nuevo en un momento.",
+  "err.default": "No pudimos analizar la ruta.",
+  "err.unexpected": "Error inesperado.",
+
+  "srv.bad": "Pedido inválido.",
+  "srv.noGpx": "Falta el archivo GPX.",
+  "srv.noKey": "Falta configurar LUXOR_API_KEY en el servidor.",
+  "srv.points": "El archivo no tiene suficientes puntos de track.",
+  "srv.failed": "No pudimos procesar la ruta en el sandbox. Probá de nuevo en un momento.",
+} as const;
+
+type CopyKey = keyof typeof es;
+export type Copy = Record<CopyKey, string>;
+
+const en: Copy = {
+  "lang.label": "Language",
+  "lang.es": "ES",
+  "lang.en": "EN",
+  "install.label": "Install app",
+  "install.aria": "Install MateRuta on this device",
+  "mates.chipAria": "{n} Mates",
+
+  "hero.line1": "Walk more.",
+  "hero.line2": "Leave less trace.",
+  "hero.supporting":
+    "Three real walks in the area, with the map and the numbers before you go. Choose how you get there and see how far you walk and how much CO₂ you avoid. No sign-up.",
+  "hero.areas":
+    "Areas with local guides: Laguna de los Padres, Mar Chiquita and Chapadmalal (El Marquesado).",
+  "hero.arrive": "How are you getting there?",
+  "mode.colectivo": "Bus",
+  "mode.bici": "Bike",
+  "mode.pie": "On foot",
+  "mode.auto": "Car",
+  "modeText.colectivo": "You arrive by bus",
+  "modeText.bici": "You arrive by bike",
+  "modeText.pie": "You arrive on foot",
+  "modeText.auto": "You arrive by car",
+  "upload.btn": "Upload your .gpx",
+  "upload.hint": "Processed, never stored.",
+  "busy.analyzing": "Analyzing…",
+  "busy.recalculating": "Recalculating for this mode…",
+
+  "specimen.aria": "Sample route",
+  "specimen.tabs": "Choose a route",
+  "specimen.distance": "Distance",
+  "specimen.gain": "Elevation gain",
+  "specimen.onfoot": "On foot",
+  "specimen.cta": "Analyze this route",
+
+  "result.empty":
+    "The map above is the real route: open it to see the full track, walking time, elevation gain and the CO₂ you save. You can also upload your own file.",
+  "result.skeleton": "Analyzing the route.",
+  "result.busLine": "Bus, line {line}",
+  "result.maps": "View on Google Maps",
+  "result.elevation": "Elevation profile",
+  "result.range": "{min} to {max} m",
+  "result.gainLine": "{gain} m elevation gain over {km} km.",
+  "stat.distance": "Distance",
+  "stat.gain": "Elevation gain",
+  "stat.time": "Walking time",
+  "stat.co2": "CO₂ avoided",
+  "action.pdf": "Save PDF with map",
+  "action.kit": "Download offline kit",
+  "action.gpx": "Download .gpx",
+  "action.viewKit": "View kit",
+  "action.other": "Analyze another route",
+  "action.mapsOpen": "Open in Google Maps",
+  "notice.kit": "Kit downloaded. It's in your downloads folder and works offline.",
+  "notice.kitMaps": "Kit downloaded. It works offline.",
+  "notice.kitOpen": "Kit opened in a new tab. Save it with Ctrl+S to keep it handy.",
+  "notice.kitBlocked": "The browser blocked the new tab. Allow pop-ups or use the download button.",
+  "notice.gpx": "Route .gpx downloaded. Open it in Wikiloc, OsmAnd or Google Earth.",
+  "print.qrNote":
+    "Scan the QR to open the route on your phone. The full .gpx file downloads from the offline kit.",
+  "footnote.auto":
+    "Going by car avoids no CO₂: the number is zero and works as a comparison. Try bus, bike or on foot to see the difference.",
+  "footnote.co2":
+    "Avoided CO₂ compares this trip with a private car: 0.12 kg per km, and 75% of Mar del Plata tourists arrive by car.",
+  "community.pre": "Went out for a walk? Post your photo and tag",
+  "community.mid": "or",
+  "community.post": ". We look there.",
+
+  "zone.title": "The area",
+  "zone.numbersTitle": "Useful numbers in Argentina",
+  "zone.see": "See",
+  "zone.know": "Good to know",
+  "zone.emergency": "In an emergency",
+  "zone.hint": "Tap a place for a photo and details.",
+  "zone.noZoneNote":
+    "This route is outside the three areas with a local guide. These numbers work across the country.",
+  "zone.services": "Where to eat and shop",
+  "zone.servicesLive": "OpenStreetMap data may change. For current details:",
+  "zone.mapsLink": "open the area in Google Maps",
+
+  "mates.kicker": "Mates program",
+  "mates.title": "Your Mates",
+  "mates.intro":
+    "Walking adds up. Every route you analyze or kit you download earns Mates, and at {n} you can redeem them for a perk on Pura Aventura MDQ outings, Fernanda's venture in Mar del Plata. They're saved in this browser, no account needed.",
+  "mates.goal": "Goal {n}",
+  "mates.unlocked": "Goal reached. Message Pura Aventura on Instagram to arrange your perk.",
+  "mates.left": "{n} Mates to go for the perk.",
+  "mates.count": "Mates",
+  "mates.progressAria": "Progress towards the perk",
+  "mates.step1": "For each route you analyze.",
+  "mates.step2": "For each offline kit you download.",
+  "mates.step3": "To redeem at Pura Aventura MDQ.",
+  "mates.note":
+    "The discounts are being finalized by Fernanda. Once ready, redeem them on an outing by showing this counter.",
+  "mates.link": "Meet Pura Aventura MDQ",
+
+  "gallery.title": "Outings in photos",
+  "gallery.fallbackTitle": "Outing photos",
+  "gallery.credit": "Photos by {instagram} on {venture} outings.",
+  "gallery.tag": "Went along? Tag {venture} in your photos.",
+  "gallery.fallback1":
+    "Jaz Saavedra's outing photos go here. For now they're on {instagram}.",
+  "gallery.fallback2":
+    "To walk in a group, {venture} is Fernanda's venture — she coordinates outings in Mar del Plata.",
+
+  "foot.version": "version 2 · General Pueyrredón",
+  "foot.sandbox": "Routes processed in a Luxor Linux sandbox",
+
+  "place.photoAlt": "Photo of {name}",
+  "place.photoCredit": "Photo: {author} · {license} · Wikimedia Commons",
+  "place.wikiPhoto": "Photo from Wikipedia · Wikimedia Commons",
+  "place.wikiTitle": "From Wikipedia: {title}",
+  "place.wikiLink": "Read “{title}” on Wikipedia",
+  "place.directions": "Directions",
+  "place.openMap": "Open in map",
+  "place.foot":
+    "Coordinates {lat}, {lon}. Place data comes from OpenStreetMap and Wikipedia.",
+  "place.close": "Close details",
+
+  "map.aria": "Map showing the track of {name}. Start in black, finish in teal.",
+  "map.elevationAria": "Elevation profile between {min} and {max} meters",
+
+  "err.file": "Upload a .gpx file exported from Wikiloc or Strava.",
+  "err.sample": "We couldn't load the sample route. Try again in a moment.",
+  "err.default": "We couldn't analyze the route.",
+  "err.unexpected": "Unexpected error.",
+
+  "srv.bad": "Invalid request.",
+  "srv.noGpx": "The GPX file is missing.",
+  "srv.noKey": "LUXOR_API_KEY is not configured on the server.",
+  "srv.points": "The file doesn't have enough track points.",
+  "srv.failed": "We couldn't process the route in the sandbox. Try again in a moment.",
+};
+
+export function copy(lang: Lang): Copy {
+  return lang === "en" ? en : es;
+}
+
+export function isLang(value: unknown): value is Lang {
+  return value === "es" || value === "en";
+}
+
+export function fill(template: string, vars: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    key in vars ? String(vars[key]) : match
+  );
+}

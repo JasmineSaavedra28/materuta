@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
+import { copy, fill, type Lang } from "./i18n";
 
 type LatLon = [number, number];
 
@@ -19,6 +20,7 @@ export default function RouteMapLive({
   controls = true,
   places = [],
   onSelect,
+  lang = "es",
 }: {
   track: LatLon[];
   name: string;
@@ -26,6 +28,7 @@ export default function RouteMapLive({
   controls?: boolean;
   places?: MapPlace[];
   onSelect?: (id: string) => void;
+  lang?: Lang;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const selectRef = useRef(onSelect);
@@ -44,11 +47,17 @@ export default function RouteMapLive({
       const L = (await import("leaflet")).default;
       if (cancelled || !boxRef.current) return;
 
+      // En pantallas táctiles el mapa no se arrastra con un dedo: así la página
+      // sigue haciendo scroll. Pinch y los botones de zoom siguen funcionando.
+      const coarse =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(pointer: coarse)").matches;
+
       map = L.map(boxRef.current, {
         scrollWheelZoom: false,
         zoomControl: controls,
         attributionControl: true,
-        dragging: interactive,
+        dragging: interactive && !coarse,
         touchZoom: interactive,
         doubleClickZoom: interactive,
         boxZoom: interactive,
@@ -115,7 +124,7 @@ export default function RouteMapLive({
       ref={boxRef}
       className="live-map"
       role="region"
-      aria-label={`Mapa con el trazado de ${name}. Salida en negro, llegada en verde azulado.`}
+      aria-label={fill(copy(lang)["map.aria"], { name })}
     />
   );
 }
