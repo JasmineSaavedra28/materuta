@@ -42,6 +42,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className={archivo.variable}>
+      <head>
+        <script
+          id="sidebar-pref"
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("materuta_sidebar")==="rail")document.documentElement.dataset.sidebar="rail"}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <Script
           src="https://app.merryshipmas.com/u.js"
