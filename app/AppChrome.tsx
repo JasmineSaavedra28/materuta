@@ -60,9 +60,9 @@ function NavIcon({ id }: { id: NavIconId }) {
       ) : null}
       {id === "mates" ? (
         <>
-          <ellipse cx="11.5" cy="9" rx="6.6" ry="2.3" />
-          <path d="M4.9 9v4.8c0 3.9 2.9 6.8 6.6 6.8s6.6-2.9 6.6-6.8V9" />
-          <path d="M14.2 7.4 18.3 2.6l2 .9" />
+          <ellipse cx="12" cy="10.5" rx="5.5" ry="2" />
+          <path d="M6.5 10.5v4c0 3 2.5 5.5 5.5 5.5s5.5-2.5 5.5-5.5v-4" />
+          <path d="M14 8.5 17.5 4l1.5 1" />
         </>
       ) : null}
       {id === "files" ? (
@@ -246,10 +246,16 @@ export function SiteFoot() {
   const t = copy(lang);
   return (
     <footer className="foot">
-      <span>
-        <b>MateRuta</b> · {t["foot.version"]}
-      </span>
-      <span>{t["foot.sandbox"]}</span>
+      <div className="foot-row">
+        <span>
+          <b>MateRuta</b> · {t["foot.version"]}
+        </span>
+        <span>{t["foot.sandbox"]}</span>
+      </div>
+      <div className="foot-row foot-meta">
+        <span>{t["foot.author"]}</span>
+        <ReloadLink href="/legal">{t["foot.legal"]}</ReloadLink>
+      </div>
     </footer>
   );
 }

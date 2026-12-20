@@ -25,26 +25,32 @@ with open('/home/tenki/meta.json', 'r', encoding='utf-8') as f:
     meta = json.load(f)
 
 root = ET.fromstring(gpx_text)
-pts = []
-for el in root.iter():
-    if local(el.tag) == 'trkpt':
-        try:
-            lat = float(el.get('lat'))
-            lon = float(el.get('lon'))
-        except (TypeError, ValueError):
-            continue
-        ele = 0.0
-        for child in el:
-            if local(child.tag) == 'ele' and child.text:
-                try:
-                    ele = float(child.text)
-                except ValueError:
-                    ele = 0.0
-        pts.append((lat, lon, ele))
+def read_points(point_tag):
+  points = []
+  for el in root.iter():
+    if local(el.tag) == point_tag:
+      try:
+        lat = float(el.get('lat'))
+        lon = float(el.get('lon'))
+      except (TypeError, ValueError):
+        continue
+      ele = 0.0
+      for child in el:
+        if local(child.tag) == 'ele' and child.text:
+          try:
+            ele = float(child.text)
+          except ValueError:
+            ele = 0.0
+      points.append((lat, lon, ele))
+  return points
+
+pts = read_points('trkpt')
+if len(pts) < 2:
+  pts = read_points('rtept')
 
 if len(pts) < 2:
-    print(json.dumps({'ok': False, 'error': 'points'}))
-    raise SystemExit(0)
+  print(json.dumps({'ok': False, 'error': 'points'}))
+  raise SystemExit(0)
 
 def haversine(a, b):
     R = 6371.0088
@@ -641,23 +647,28 @@ export async function POST(request: Request) {
   }
 
   try {
-    const coord = gpx.match(/<trkpt[^>]*lat="([-\d.]+)"[^>]*lon="([-\d.]+)"/i);
-    const destination = coord
-      ? `${coord[1]},${coord[2]}`
+    const readPoints = (pointTag: "trkpt" | "rtept"): [number, number][] => {
+      const tags = gpx.match(new RegExp("<" + pointTag + "\\b[^>]*>", "gi")) ?? [];
+      const points: [number, number][] = [];
+      for (const tag of tags.slice(0, 4000)) {
+        const lat = tag.match(/lat="(-?\d+(?:\.\d+)?)"/i);
+        const lon = tag.match(/lon="(-?\d+(?:\.\d+)?)"/i);
+        if (lat && lon) points.push([Number(lat[1]), Number(lon[1])]);
+      }
+      return points;
+    };
+
+    // Prefer recorded tracks, with route points as a fallback for route-only GPX files.
+    let full = readPoints("trkpt");
+    if (full.length < 2) full = readPoints("rtept");
+
+    const destination = full.length
+      ? `${full[0][0]},${full[0][1]}`
       : `${name} Mar del Plata Argentina`;
     const travelMode = { colectivo: "transit", bici: "bicycling", pie: "walking", auto: "driving" }[mode];
     const mapUrl = `https://www.google.com/maps/dir/?api=1&travelmode=${travelMode}&destination=${encodeURIComponent(
       destination
     )}`;
-
-    // Light track for the interactive map (no API key needed).
-    const tags = gpx.match(/<trkpt\b[^>]*>/gi) ?? [];
-    const full: [number, number][] = [];
-    for (const tag of tags.slice(0, 4000)) {
-      const lat = tag.match(/lat="(-?\d+(?:\.\d+)?)"/i);
-      const lon = tag.match(/lon="(-?\d+(?:\.\d+)?)"/i);
-      if (lat && lon) full.push([Number(lat[1]), Number(lon[1])]);
-    }
 
     const step = Math.max(1, Math.ceil(full.length / 400));
     const track: [number, number][] = full

@@ -206,6 +206,7 @@ export default function Home() {
   const [zoneQuery, setZoneQuery] = useState("");
   const [zonePicked, setZonePicked] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const resultRef = useRef<HTMLElement>(null);
   const specimenRef = useRef<HTMLElement>(null);
   const sourceRef = useRef<Source | null>(null);
   const mode: Mode = manualMode ?? analysis?.mode ?? "colectivo";
@@ -231,6 +232,7 @@ export default function Home() {
       ? analysis.sampleSlug
       : SAMPLES[0].slug);
   const sample = SAMPLES.find((item) => item.slug === sampleSlug) ?? SAMPLES[0];
+  const hasCustomRoute = Boolean(analysis && !analysis.sampleSlug);
   const zoneEntries = useMemo(
     () =>
       ZONES.map((base) => {
@@ -380,6 +382,15 @@ export default function Home() {
         };
         writeStoredRoute(next);
         setRunId((value) => value + 1);
+        if (key === "upload") {
+          const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth";
+          window.setTimeout(
+            () => resultRef.current?.scrollIntoView({ behavior, block: "start" }),
+            0
+          );
+        }
         if (award) addMates(10);
       } catch (err) {
         if (seq !== seqRef.current) return;
@@ -516,15 +527,17 @@ export default function Home() {
   return (
     <AppFrame onLangChange={changeLang}>
       <main>
-        <section className="hero" id="inicio">
+        <section className={`hero${hasCustomRoute ? " hero-custom-route" : ""}`} id="inicio">
           <div className="hero-copy">
             <h1 className="display">
-              {t["hero.line1"]}
-              <span className="display-second">{t["hero.line2"]}</span>
+              {hasCustomRoute ? t["upload.readyTitle"] : t["hero.line1"]}
+              {!hasCustomRoute ? <span className="display-second">{t["hero.line2"]}</span> : null}
             </h1>
-            <p className="supporting">{t["hero.supporting"]}</p>
+            <p className="supporting">
+              {hasCustomRoute ? t["upload.readyText"] : t["hero.supporting"]}
+            </p>
 
-            <div className="zone-finder">
+            <div className={`zone-finder${hasCustomRoute ? " zone-finder-hidden" : ""}`}>
               <span className="field-label" id="zone-finder-label">
                 {t["hero.search"]}
               </span>
@@ -640,11 +653,12 @@ export default function Home() {
             </div>
           </div>
 
-          <aside
-            ref={specimenRef}
-            className="card card-elevated specimen"
-            aria-label={t["specimen.aria"]}
-          >
+          {!hasCustomRoute ? (
+            <aside
+              ref={specimenRef}
+              className="card card-elevated specimen"
+              aria-label={t["specimen.aria"]}
+            >
             <div className="specimen-head">
               <div className="segmented segmented-small" role="tablist" aria-label={t["specimen.tabs"]}>
                 {SAMPLES.map((item) => (
@@ -704,10 +718,11 @@ export default function Home() {
             >
               {busy === sample.slug ? busyText : t["specimen.cta"]}
             </button>
-          </aside>
+            </aside>
+          ) : null}
         </section>
 
-        <section className="result" aria-live="polite">
+        <section className="result" aria-live="polite" ref={resultRef}>
           {error ? (
             <p className="error-card" role="alert">
               {error}

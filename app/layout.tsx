@@ -48,7 +48,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${petrona.variable} ${gabarito.variable}`}>
+    <html
+      lang="es"
+      className={`${petrona.variable} ${gabarito.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script
           id="sidebar-pref"

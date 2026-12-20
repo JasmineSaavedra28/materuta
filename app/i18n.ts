@@ -30,7 +30,9 @@ const es = {
   "modeText.pie": "Llegás caminando",
   "modeText.auto": "Llegás en auto",
   "upload.btn": "Subir tu .gpx",
-  "upload.hint": "Se procesa y no se guarda.",
+  "upload.hint": "Tu último recorrido queda en este navegador; podés borrarlo desde Archivos.",
+  "upload.readyTitle": "Tu recorrido está listo",
+  "upload.readyText": "El mapa, el perfil de elevación y las estadísticas de tu ruta aparecen abajo.",
   "busy.analyzing": "Analizando…",
 
   "zoneFinder.searchAria": "Buscar una zona por nombre o lugar",
@@ -175,8 +177,10 @@ const es = {
   "outings.followInstagram": "Fotos en Instagram",
   "outings.ctaRoute": "Elegir una ruta para caminar",
 
-  "foot.version": "versión 3 · General Pueyrredón",
+  "foot.version": "versión 4 · General Pueyrredón",
   "foot.sandbox": "Rutas procesadas en un sandbox Linux de Luxor",
+  "foot.author": "Hecho por Jazmín Saavedra Piñeiro · parte de la comunidad Mardelplata.dev.ar · estudiante de Análisis de Sistemas, ISFT 151",
+  "foot.legal": "Privacidad y aspectos legales",
 
   "place.photoAlt": "Foto de {name}",
   "place.photoCredit": "Foto: {author} · {license} · Wikimedia Commons",
@@ -231,7 +235,9 @@ const en: Copy = {
   "modeText.pie": "You arrive on foot",
   "modeText.auto": "You arrive by car",
   "upload.btn": "Upload your .gpx",
-  "upload.hint": "Processed, never stored.",
+  "upload.hint": "Your latest route stays in this browser; delete it from Files.",
+  "upload.readyTitle": "Your route is ready",
+  "upload.readyText": "Your route map, elevation profile, and stats are shown below.",
   "busy.analyzing": "Analyzing…",
 
   "zoneFinder.searchAria": "Search for an area by name or place",
@@ -374,8 +380,10 @@ const en: Copy = {
   "outings.followInstagram": "Photos on Instagram",
   "outings.ctaRoute": "Choose a route to walk",
 
-  "foot.version": "version 3 · General Pueyrredón",
+  "foot.version": "version 4 · General Pueyrredón",
   "foot.sandbox": "Routes processed in a Luxor Linux sandbox",
+  "foot.author": "Made by Jazmín Saavedra Piñeiro · member of the Mardelplata.dev.ar community · Systems Analysis student, ISFT 151",
+  "foot.legal": "Privacy and legal information",
 
   "place.photoAlt": "Photo of {name}",
   "place.photoCredit": "Photo: {author} · {license} · Wikimedia Commons",

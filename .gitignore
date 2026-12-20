@@ -27,3 +27,7 @@ next-env.d.ts
 # fotos originales y pendientes (nunca se publican)
 /fotos-originales/
 /fotos-nuevas/
+
+# skill local de revisión visual, no se publica con el proyecto
+/.agents/skills/oil-ui/
+/.vscode/mcp.json
