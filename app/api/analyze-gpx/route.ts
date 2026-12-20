@@ -4,6 +4,7 @@ import QRCode from "qrcode";
 import { copy, fill, isLang, type Lang } from "../../i18n";
 import { localizeNumbers, localizeZone } from "../../zone-i18n";
 import { matchZone, type Zone } from "../../zone-lib";
+import { buildRouteMapSvg } from "../../static-map";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -57,7 +58,6 @@ def haversine(a, b):
     return 2 * R * math.asin(math.sqrt(h))
 
 distance = sum(haversine(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
-gain = sum(max(0.0, pts[i + 1][2] - pts[i][2]) for i in range(len(pts) - 1))
 
 WALK_KMH = 4.5
 minutes = int(round(distance / WALK_KMH * 60))
@@ -90,17 +90,70 @@ transport = str(meta.get('transport') or '')
 gpx_b64 = base64.b64encode(gpx_text.encode('utf-8')).decode('ascii')
 gpx_slug = ''.join(c if c.isalnum() else '-' for c in name.lower()).strip('-') or 'ruta'
 
-# Elevation profile as inline SVG.
-eles = [p[2] for p in pts]
-min_e = min(eles)
-max_e = max(eles)
-rng = (max_e - min_e) or 1.0
+# Elevation profile, resampled along cumulative distance (80 samples) and
+# lightly smoothed so single-point GPS/terrain noise does not fake hills.
+start = pts[0]
+end = pts[-1]
+cum = [0.0]
+for i in range(1, len(pts)):
+    cum.append(cum[-1] + haversine(pts[i - 1], pts[i]))
+total_d = cum[-1] or 1.0
+SAMPLES_N = 80
+raw_eles = []
+j = 0
+for k in range(SAMPLES_N):
+    target = total_d * k / (SAMPLES_N - 1)
+    while j < len(cum) - 2 and cum[j + 1] < target:
+        j += 1
+    seg = cum[j + 1] - cum[j]
+    frac = 0.0 if seg <= 0 else (target - cum[j]) / seg
+    frac = max(0.0, min(1.0, frac))
+    raw_eles.append(pts[j][2] + (pts[j + 1][2] - pts[j][2]) * frac)
+
+sm_eles = []
+for i in range(SAMPLES_N):
+    a = max(0, i - 1)
+    b = min(SAMPLES_N, i + 2)
+    sm_eles.append(sum(raw_eles[a:b]) / (b - a))
+
+# Total climb counts sustained ups of at least 3 m (ignores micro noise).
+gain = 0.0
+low = sm_eles[0]
+high = sm_eles[0]
+for v in sm_eles[1:]:
+    if v < low:
+        low = v
+        high = v
+    elif v > high:
+        high = v
+        if high - low >= 3.0:
+            gain += high - low
+            low = v
+            high = v
+
+min_e = min(sm_eles)
+max_e = max(sm_eles)
+profile = []
+for k in range(SAMPLES_N):
+    profile.append([round(k / (SAMPLES_N - 1), 4), round(sm_eles[k], 1)])
+
+def nice_axis_top(v):
+    v = max(float(v), 10.0)
+    p = 10.0 ** math.floor(math.log10(v))
+    n = v / p
+    for step in (1.0, 1.2, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0):
+        if n <= step + 1e-9:
+            return step * p
+    return 10.0 * p
+
+# The vertical scale starts at sea level (0 m) so flat routes stay flat.
+axis_top = nice_axis_top(max_e)
 W, H = 620, 150
 coords = []
-n = len(eles)
-for i, e in enumerate(eles):
+n = len(sm_eles)
+for i, e in enumerate(sm_eles):
     x = W * i / (n - 1)
-    y = H - 18 - ((e - min_e) / rng) * (H - 36)
+    y = H - 18 - (e / axis_top) * (H - 36)
     coords.append(str(round(x, 1)) + ',' + str(round(y, 1)))
 KIT_AXIS = {
     'es': ('Altura', 'a', 'Salida', 'Llegada'),
@@ -110,6 +163,8 @@ axis_word, join_word, start_word, end_word = KIT_AXIS[lang]
 profile_svg = ''.join([
     '<svg viewBox="0 0 ', str(W), ' ', str(H), '" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">',
     '<rect x="0" y="0" width="', str(W), '" height="', str(H), '" fill="#e9e5d8"/>',
+    '<line x1="0" y1="', str(H - 18), '" x2="', str(W), '" y2="', str(H - 18), '" stroke="#1c2a22" stroke-opacity="0.18"/>',
+    '<line x1="0" y1="18" x2="', str(W), '" y2="18" stroke="#1c2a22" stroke-opacity="0.10" stroke-dasharray="3 5"/>',
     '<polygon fill="#17565e" fill-opacity="0.16" points="', ' '.join(coords), ' ', str(W), ',', str(H - 18), ' 0,', str(H - 18), '"/>',
     '<polyline fill="none" stroke="#17565e" stroke-width="2.4" stroke-linejoin="round" points="', ' '.join(coords), '"/>',
     '<text x="6" y="15" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">',
@@ -118,27 +173,6 @@ profile_svg = ''.join([
     '<text x="614" y="145" text-anchor="end" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">', end_word, '</text>',
     '</svg>',
 ])
-
-start = pts[0]
-end = pts[-1]
-
-# Resample the elevation profile along cumulative distance (80 samples).
-cum = [0.0]
-for i in range(1, len(pts)):
-    cum.append(cum[-1] + haversine(pts[i - 1], pts[i]))
-total_d = cum[-1] or 1.0
-SAMPLES_N = 80
-profile = []
-j = 0
-for k in range(SAMPLES_N):
-    target = total_d * k / (SAMPLES_N - 1)
-    while j < len(cum) - 2 and cum[j + 1] < target:
-        j += 1
-    seg = cum[j + 1] - cum[j]
-    frac = 0.0 if seg <= 0 else (target - cum[j]) / seg
-    frac = max(0.0, min(1.0, frac))
-    ele = pts[j][2] + (pts[j + 1][2] - pts[j][2]) * frac
-    profile.append([round(k / (SAMPLES_N - 1), 4), round(ele, 1)])
 
 # Normalized route for the mini map (north up, aspect preserved).
 lats = [p[0] for p in pts]
@@ -623,6 +657,7 @@ export async function POST(request: Request) {
     });
 
     const sandbox = new LuxorSandbox();
+    const mapPromise = buildRouteMapSvg(track).catch(() => null);
     await using session = await sandbox.createAndWait({ name: "materuta-gpx" });
 
     await session.writeFile("/home/tenki/route.gpx", gpx);
@@ -670,6 +705,7 @@ export async function POST(request: Request) {
     }
 
     const resolvedMode: AccessMode = parsed.mode && ACCESS_MODES.includes(parsed.mode) ? parsed.mode : mode;
+    const routeMapSvg = (await mapPromise) ?? parsed.routeSvg;
     const kitHtml = buildKit({
       lang,
       name: parsed.name ?? name,
@@ -677,7 +713,7 @@ export async function POST(request: Request) {
       modeLabel: parsed.modeLabel ?? resolvedMode,
       stats: parsed.stats,
       profileSvg: parsed.profileSvg,
-      routeSvg: parsed.routeSvg,
+      routeSvg: routeMapSvg,
       qrSvg,
       start: parsed.start ?? "",
       end: parsed.end ?? "",

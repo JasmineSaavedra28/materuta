@@ -199,12 +199,15 @@ function ProfileChart({
   const eles = points.map((p) => p[1]);
   const min = Math.min(...eles);
   const max = Math.max(...eles);
-  const range = max - min || 1;
+  const floor = Math.max(max, 10);
+  const pow = 10 ** Math.floor(Math.log10(floor));
+  const n = floor / pow;
+  const top = ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((s) => n <= s + 1e-9) ?? 10) * pow;
+  const yFor = (e: number) => plotB - (e / top) * (plotB - plotT);
 
   const coords = points.map(([t, e]) => {
     const x = plotL + t * (plotR - plotL);
-    const y = plotB - ((e - min) / range) * (plotB - plotT);
-    return [x, y] as const;
+    return [x, yFor(e)] as const;
   });
 
   const line = coords
@@ -213,10 +216,14 @@ function ProfileChart({
   const area = `${line} L${plotR},${plotB} L${plotL},${plotB} Z`;
   const first = coords[0];
   const last = coords[coords.length - 1];
-  const ticks = [
-    { value: max, y: plotT },
-    { value: min, y: plotB },
-  ];
+  const rough = top / 4;
+  const stepPow = 10 ** Math.floor(Math.log10(Math.max(rough, 1)));
+  const sn = rough / stepPow;
+  const tickStep = Math.max(1, (sn <= 1 ? 1 : sn <= 2 ? 2 : sn <= 5 ? 5 : 10) * stepPow);
+  const tickValues: number[] = [];
+  for (let v = 0; v <= top + 1e-6; v += tickStep) tickValues.push(v);
+  if (tickValues[tickValues.length - 1] < top - 1e-6) tickValues.push(top);
+  const ticks = tickValues.map((value) => ({ value, y: yFor(value) }));
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="chart-svg" role="img" aria-label={ariaLabel}>
@@ -226,12 +233,11 @@ function ProfileChart({
           <stop offset="100%" stopColor="#005b54" stopOpacity="0.02" />
         </linearGradient>
       </defs>
-      <line x1={plotL} x2={plotR} y1={(plotT + plotB) / 2} y2={(plotT + plotB) / 2} className="chart-grid" />
       {ticks.map((tick) => (
         <g key={tick.value}>
           <line x1={plotL} x2={plotR} y1={tick.y} y2={tick.y} className="chart-grid" />
           <text x={plotL - 10} y={tick.y + 4} textAnchor="end" className="chart-tick">
-            {Math.round(tick.value)} m
+            {Number.isInteger(tick.value) ? tick.value : tick.value.toFixed(1)} m
           </text>
         </g>
       ))}

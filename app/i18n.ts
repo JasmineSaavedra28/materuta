@@ -54,7 +54,7 @@ const es = {
   "result.end": "Llegada",
   "result.range": "{min} a {max} m",
   "result.gainLine":
-    "Altura sobre el nivel del mar: de {min} a {max} m. En total subís {gain} m a lo largo de {km} km.",
+    "Altura sobre el nivel del mar: de {min} a {max} m. Entre subidas y bajadas, en total subís {gain} m a lo largo de {km} km.",
   "stat.distance": "Distancia",
   "stat.gain": "Subida total",
   "stat.time": "Tiempo a pie",
@@ -200,7 +200,7 @@ const en: Copy = {
   "result.end": "Finish",
   "result.range": "{min} to {max} m",
   "result.gainLine":
-    "Elevation above sea level: {min} to {max} m. In total you climb {gain} m over {km} km.",
+    "Elevation above sea level: {min} to {max} m. Over all the ups and downs, you climb {gain} m in total over {km} km.",
   "stat.distance": "Distance",
   "stat.gain": "Total climb",
   "stat.time": "Walking time",
