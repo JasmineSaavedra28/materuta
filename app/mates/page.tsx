@@ -55,7 +55,7 @@ export default function MatesPage() {
         </section>
 
         <div className="page-actions">
-          <ReloadLink className="btn btn-filled" href="/">
+          <ReloadLink className="btn btn-filled" href="/app">
             {t["mates.ctaRoute"]}
           </ReloadLink>
           <ReloadLink className="btn btn-tonal" href="/salidas">

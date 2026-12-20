@@ -42,7 +42,7 @@ export default function ArchivosPage() {
           <div className="empty-card">
             <p>{t["files.empty"]}</p>
             <div className="page-actions">
-              <ReloadLink className="btn btn-tonal" href="/">
+              <ReloadLink className="btn btn-tonal" href="/app">
                 {t["files.choose"]}
               </ReloadLink>
             </div>
@@ -114,7 +114,7 @@ export default function ArchivosPage() {
               >
                 {t["action.gpx"]}
               </button>
-              <ReloadLink className="btn btn-text" href="/" onClick={markRoutePrint}>
+              <ReloadLink className="btn btn-text" href="/app" onClick={markRoutePrint}>
                 {t["action.pdf"]}
               </ReloadLink>
               <button

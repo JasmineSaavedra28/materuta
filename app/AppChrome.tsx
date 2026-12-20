@@ -34,7 +34,7 @@ const NAV_ITEMS: {
   key: "nav.home" | "nav.mates" | "nav.files" | "nav.outings" | "nav.profile";
   icon: NavIconId;
 }[] = [
-  { href: "/", key: "nav.home", icon: "home" },
+  { href: "/app", key: "nav.home", icon: "home" },
   { href: "/mates", key: "nav.mates", icon: "mates" },
   { href: "/archivos", key: "nav.files", icon: "files" },
   { href: "/salidas", key: "nav.outings", icon: "outings" },
@@ -139,7 +139,7 @@ export function SideNav() {
 
   return (
     <aside className="sidenav" aria-label={t["nav.sections"]}>
-      <ReloadLink className="sidenav-brand" href="/" aria-label="MateRuta">
+      <ReloadLink className="sidenav-brand" href="/app" aria-label="MateRuta">
         <span className="sidenav-brand-mark" aria-hidden="true">
           🧉
         </span>
@@ -187,7 +187,7 @@ export function Topbar({ onLangChange }: { onLangChange?: (next: Lang) => void }
 
   return (
     <header className="topbar">
-      <ReloadLink className="brand" href="/">
+      <ReloadLink className="brand" href="/app">
         MateRuta
       </ReloadLink>
       <div className="topbar-end">

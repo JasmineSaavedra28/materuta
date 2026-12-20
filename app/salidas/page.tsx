@@ -69,7 +69,7 @@ export default function SalidasPage() {
         </section>
 
         <div className="page-actions">
-          <ReloadLink className="btn btn-tonal" href="/">
+          <ReloadLink className="btn btn-tonal" href="/app">
             {t["outings.ctaRoute"]}
           </ReloadLink>
         </div>

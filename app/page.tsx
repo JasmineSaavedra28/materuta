@@ -193,7 +193,7 @@ function ZoneSection({
   );
 }
 
-export default function Home() {
+export function AppHome() {
   const lang = useLang();
   const { route: analysis } = useStoredRoute();
   const [busy, setBusy] = useState<string | null>(null);
@@ -235,6 +235,7 @@ export default function Home() {
       : SAMPLES[0].slug);
   const sample = SAMPLES.find((item) => item.slug === sampleSlug) ?? SAMPLES[0];
   const hasCustomRoute = Boolean(analysis && !analysis.sampleSlug);
+  const hasActiveRoute = Boolean(analysis);
   const zoneEntries = useMemo(
     () =>
       ZONES.map((base) => {
@@ -543,15 +544,31 @@ export default function Home() {
   return (
     <AppFrame onLangChange={changeLang}>
       <main>
-        <section className={`hero${hasCustomRoute ? " hero-custom-route" : ""}`} id="inicio">
+        <section
+          className={`hero${hasCustomRoute ? " hero-custom-route" : ""}${
+            hasActiveRoute ? " hero-active-route" : ""
+          }`}
+          id="inicio"
+        >
           <div className="hero-copy">
-            <h1 className="display">
-              {hasCustomRoute ? t["upload.readyTitle"] : t["hero.line1"]}
-              {!hasCustomRoute ? <span className="display-second">{t["hero.line2"]}</span> : null}
-            </h1>
-            <p className="supporting">
-              {hasCustomRoute ? t["upload.readyText"] : t["hero.supporting"]}
-            </p>
+            {!hasActiveRoute ? (
+              <>
+                <h1 className="display">
+                  {hasCustomRoute ? t["upload.readyTitle"] : t["hero.line1"]}
+                  {!hasCustomRoute ? <span className="display-second">{t["hero.line2"]}</span> : null}
+                </h1>
+                <p className="supporting">
+                  {hasCustomRoute ? t["upload.readyText"] : t["hero.supporting"]}
+                </p>
+              </>
+            ) : null}
+            {!hasActiveRoute && !hasCustomRoute ? (
+              <div className="hero-features" aria-label="MateRuta features">
+                <span>{t["hero.featureMap"]}</span>
+                <span>{t["hero.featureOffline"]}</span>
+                <span>{t["hero.featureNoAccount"]}</span>
+              </div>
+            ) : null}
 
             <div className="zone-finder">
               <span className="field-label" id="zone-finder-label">
@@ -977,7 +994,23 @@ export default function Home() {
             </>
           ) : null}
         </section>
+
+        <section className="faq-block home-faq" aria-labelledby="faq-title">
+          <h2 className="headline-small" id="faq-title">
+            {t["faq.title"]}
+          </h2>
+          <div className="faq-list">
+            {([1, 2, 3, 4, 5] as const).map((number) => (
+              <details key={number} className="faq-item">
+                <summary>{t[`faq.q${number}`]}</summary>
+                <p>{t[`faq.a${number}`]}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </main>
     </AppFrame>
   );
 }
+
+export { default } from "./LandingPage";

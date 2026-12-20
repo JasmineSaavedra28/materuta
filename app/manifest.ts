@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "MateRuta",
     description:
       "Rutas para caminar en Mar del Plata: distancia, desnivel, tiempo y CO₂ evitado, con mapa, ficha de la zona y kit offline. Sin registro.",
-    start_url: "/",
+    start_url: "/app",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

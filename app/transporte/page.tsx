@@ -69,7 +69,7 @@ export default function TransportePage() {
         </section>
 
         <div className="page-actions">
-          <ReloadLink className="btn btn-filled" href="/">
+          <ReloadLink className="btn btn-filled" href="/app">
             {t["transport.back"]}
           </ReloadLink>
         </div>

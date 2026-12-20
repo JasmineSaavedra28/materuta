@@ -19,6 +19,9 @@ const es = {
   "hero.line2": "Dejá menos huella.",
   "hero.supporting":
     "Tres recorridos reales de la zona, con el mapa y los números antes de salir. Elegí cómo llegás y mirá cuánto caminás y cuánto CO₂ evitás. Sin registro.",
+  "hero.featureMap": "Mapas reales",
+  "hero.featureOffline": "Kit sin señal",
+  "hero.featureNoAccount": "Sin registro",
   "hero.search": "Zonas con recorrido de muestra",
   "hero.arrive": "¿Cómo llegás?",
   "mode.colectivo": "Colectivo",
@@ -36,6 +39,22 @@ const es = {
   "upload.samplesShow": "Explorar recorridos de prueba",
   "upload.samplesHide": "Ocultar recorridos de prueba",
   "busy.analyzing": "Analizando…",
+  "faq.title": "Preguntas frecuentes",
+  "faq.q1": "¿Qué puedo hacer con MateRuta?",
+  "faq.a1":
+    "Podés elegir una ruta, ver el mapa, la distancia, la subida acumulada, el tiempo a pie y cuánto CO₂ evitás según cómo llegues.",
+  "faq.q2": "¿Necesito crear una cuenta?",
+  "faq.a2":
+    "No. Podés usar la app sin registro. El último recorrido y los Mates se guardan solo en este navegador.",
+  "faq.q3": "¿Funciona sin señal?",
+  "faq.a3":
+    "Sí, si instalás la app o descargás el kit offline antes de salir. Conviene abrirlo una vez con conexión.",
+  "faq.q4": "¿Puedo subir mi propio recorrido?",
+  "faq.a4":
+    "Sí. Subí un archivo .gpx exportado desde Wikiloc, Strava, OsmAnd u otra aplicación compatible.",
+  "faq.q5": "¿Los horarios de colectivos están actualizados?",
+  "faq.a5":
+    "MateRuta muestra líneas y referencias para orientarte, pero no reemplaza una consulta en Cuándo Llega o en la empresa de transporte.",
 
   "zoneFinder.searchAria": "Buscar una zona por nombre o lugar",
   "zoneFinder.placeholder": "Buscá por zona o lugar",
@@ -252,6 +271,9 @@ const en: Copy = {
   "hero.line2": "Leave less trace.",
   "hero.supporting":
     "Three real walks in the area, with the map and the numbers before you go. Choose how you get there and see how far you walk and how much CO₂ you avoid. No sign-up.",
+  "hero.featureMap": "Real maps",
+  "hero.featureOffline": "Works offline",
+  "hero.featureNoAccount": "No sign-up",
   "hero.search": "Areas MateRuta covers",
   "hero.arrive": "How are you getting there?",
   "mode.colectivo": "Bus",
@@ -269,6 +291,22 @@ const en: Copy = {
   "upload.samplesShow": "Explore sample routes",
   "upload.samplesHide": "Hide sample routes",
   "busy.analyzing": "Analyzing…",
+  "faq.title": "Frequently asked questions",
+  "faq.q1": "What can I do with MateRuta?",
+  "faq.a1":
+    "Choose a route, see its map, distance, cumulative climb, walking time and how much CO₂ you avoid depending on how you arrive.",
+  "faq.q2": "Do I need an account?",
+  "faq.a2":
+    "No. You can use the app without signing up. Your latest route and Mates stay only in this browser.",
+  "faq.q3": "Does it work without signal?",
+  "faq.a3":
+    "Yes, if you install the app or download the offline kit before leaving. Open it once with a connection first.",
+  "faq.q4": "Can I upload my own route?",
+  "faq.a4":
+    "Yes. Upload a .gpx file exported from Wikiloc, Strava, OsmAnd or another compatible app.",
+  "faq.q5": "Are bus schedules up to date?",
+  "faq.a5":
+    "MateRuta shows lines and references to help you plan, but it does not replace checking Cuándo Llega or the transport company.",
 
   "zoneFinder.searchAria": "Search for an area by name or place",
   "zoneFinder.placeholder": "Search by area, place, or bus",

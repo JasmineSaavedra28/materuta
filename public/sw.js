@@ -2,6 +2,7 @@
 const VERSION = "materuta-v5";
 const CORE = [
   "/",
+  "/app",
   "/mates",
   "/archivos",
   "/salidas",
