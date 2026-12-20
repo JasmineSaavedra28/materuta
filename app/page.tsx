@@ -702,8 +702,8 @@ export default function Home() {
               <RouteMapLive
                 track={sample.track}
                 name={lang === "en" && sample.titleEn ? sample.titleEn : sample.title}
-                interactive={false}
-                controls={false}
+                interactive
+                controls
                 lang={lang}
               />
             </div>
