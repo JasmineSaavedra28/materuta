@@ -33,6 +33,8 @@ const es = {
   "upload.hint": "Tu último recorrido queda en este navegador; podés borrarlo desde Archivos.",
   "upload.readyTitle": "Tu recorrido está listo",
   "upload.readyText": "El mapa, el perfil de elevación y las estadísticas de tu ruta aparecen abajo.",
+  "upload.samplesShow": "Explorar recorridos de prueba",
+  "upload.samplesHide": "Ocultar recorridos de prueba",
   "busy.analyzing": "Analizando…",
 
   "zoneFinder.searchAria": "Buscar una zona por nombre o lugar",
@@ -238,6 +240,8 @@ const en: Copy = {
   "upload.hint": "Your latest route stays in this browser; delete it from Files.",
   "upload.readyTitle": "Your route is ready",
   "upload.readyText": "Your route map, elevation profile, and stats are shown below.",
+  "upload.samplesShow": "Explore sample routes",
+  "upload.samplesHide": "Hide sample routes",
   "busy.analyzing": "Analyzing…",
 
   "zoneFinder.searchAria": "Search for an area by name or place",

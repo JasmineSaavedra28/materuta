@@ -205,6 +205,7 @@ export default function Home() {
   const [placeId, setPlaceId] = useState<string | null>(null);
   const [zoneQuery, setZoneQuery] = useState("");
   const [zonePicked, setZonePicked] = useState<string | null>(null);
+  const [showSamples, setShowSamples] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLElement>(null);
   const specimenRef = useRef<HTMLElement>(null);
@@ -262,6 +263,7 @@ export default function Home() {
   const pickZone = useCallback((slug: string) => {
     setManualFeatured(slug);
     setZonePicked(slug);
+    setShowSamples(true);
     const card = specimenRef.current;
     if (card && window.matchMedia("(max-width: 940px)").matches) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -437,6 +439,7 @@ export default function Home() {
         setError(copy(langRef.current)["err.file"]);
         return;
       }
+      setShowSamples(false);
       const text = await file.text();
       await run(
         { gpx: text, name: file.name.replace(/\.gpx$/i, ""), line: null },
@@ -537,7 +540,7 @@ export default function Home() {
               {hasCustomRoute ? t["upload.readyText"] : t["hero.supporting"]}
             </p>
 
-            <div className={`zone-finder${hasCustomRoute ? " zone-finder-hidden" : ""}`}>
+            <div className="zone-finder">
               <span className="field-label" id="zone-finder-label">
                 {t["hero.search"]}
               </span>
@@ -643,6 +646,16 @@ export default function Home() {
                 {busy === "upload" ? busyText : t["upload.btn"]}
               </button>
               <span className="hint">{t["upload.hint"]}</span>
+              {hasCustomRoute ? (
+                <button
+                  type="button"
+                  className="btn btn-text upload-samples-toggle"
+                  aria-expanded={showSamples}
+                  onClick={() => setShowSamples((visible) => !visible)}
+                >
+                  {showSamples ? t["upload.samplesHide"] : t["upload.samplesShow"]}
+                </button>
+              ) : null}
               <input
                 ref={fileRef}
                 className="upload-input"
@@ -653,7 +666,7 @@ export default function Home() {
             </div>
           </div>
 
-          {!hasCustomRoute ? (
+          {!hasCustomRoute || showSamples ? (
             <aside
               ref={specimenRef}
               className="card card-elevated specimen"

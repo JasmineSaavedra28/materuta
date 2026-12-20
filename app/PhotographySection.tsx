@@ -93,13 +93,21 @@ export default function PhotographySection({ lang }: { lang: Lang }) {
           <div className="gallery-grid">
             {ordered.map((photo) => (
               <figure key={photo.src}>
-                <Image
-                  src={photo.src}
-                  alt={lang === "en" ? photo.altEn : photo.alt}
-                  width={photo.width}
-                  height={photo.height}
-                  sizes="(max-width: 720px) 82vw, 33vw"
-                />
+                <a
+                  className="gallery-photo-link"
+                  href={photo.src}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={lang === "en" ? `Open full photo: ${photo.altEn}` : `Abrir foto completa: ${photo.alt}`}
+                >
+                  <Image
+                    src={photo.src}
+                    alt={lang === "en" ? photo.altEn : photo.alt}
+                    width={photo.width}
+                    height={photo.height}
+                    sizes="(max-width: 720px) 82vw, 33vw"
+                  />
+                </a>
                 <figcaption>
                   <span>{lang === "en" ? photo.zoneEn : photo.zone}</span>
                   {lang === "en" ? photo.altEn : photo.alt}
