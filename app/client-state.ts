@@ -65,7 +65,7 @@ export type NoticeKey = "kit" | "kitMaps" | "kitOpen" | "kitBlocked" | "gpx";
 
 export const MATES_KEY = "materuta_mates";
 const MATES_EVENT = "materuta:mates";
-export const REWARD_AT = 30;
+export const REWARD_AT = 100;
 
 export function readMates(): number {
   try {

@@ -14,7 +14,7 @@ import { AppFrame } from "./AppChrome";
 import { copy, fill, type Lang } from "./i18n";
 import { localizeNumbers, localizeZone } from "./zone-i18n";
 import { matchZone, ZONES, type Zone } from "./zone-lib";
-import { PHOTOGRAPHY } from "./site-content";
+import { PHOTOGRAPHY, TRANSIT_CORRIDORS } from "./site-content";
 import {
   accessText,
   addMates,
@@ -205,6 +205,7 @@ export default function Home() {
   const [placeId, setPlaceId] = useState<string | null>(null);
   const [zoneQuery, setZoneQuery] = useState("");
   const [zonePicked, setZonePicked] = useState<string | null>(null);
+  const [transitLineFilter, setTransitLineFilter] = useState("");
   const [showSamples, setShowSamples] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLElement>(null);
@@ -245,8 +246,9 @@ export default function Home() {
           name: localized.name,
           kind: localized.kind,
           km: zoneSample.km,
+          line: zoneSample.line,
           search: normText(
-            `${localized.name} ${localized.kind} ${(ZONE_SEARCH[base.id]?.[lang] ?? []).join(" ")}`
+            `${localized.name} ${localized.kind} ${zoneSample.line} ${(ZONE_SEARCH[base.id]?.[lang] ?? []).join(" ")}`
           ),
         };
       }).filter((entry): entry is NonNullable<typeof entry> => entry !== null),
@@ -254,10 +256,13 @@ export default function Home() {
   );
   const zoneQueryNorm = normText(zoneQuery);
   const zoneResults = useMemo(() => {
-    if (!zoneQueryNorm) return zoneEntries;
+    const lineEntries = transitLineFilter
+      ? zoneEntries.filter((entry) => entry.line === transitLineFilter)
+      : zoneEntries;
+    if (!zoneQueryNorm) return lineEntries;
     const tokens = zoneQueryNorm.split(/\s+/).filter(Boolean);
-    return zoneEntries.filter((entry) => tokens.every((token) => entry.search.includes(token)));
-  }, [zoneEntries, zoneQueryNorm]);
+    return lineEntries.filter((entry) => tokens.every((token) => entry.search.includes(token)));
+  }, [transitLineFilter, zoneEntries, zoneQueryNorm]);
   const pickedZone = zonePicked ? zoneEntries.find((entry) => entry.slug === zonePicked) : null;
 
   const pickZone = useCallback((slug: string) => {
@@ -544,48 +549,70 @@ export default function Home() {
               <span className="field-label" id="zone-finder-label">
                 {t["hero.search"]}
               </span>
-              <div className="zone-search">
-                <svg
-                  className="zone-search-icon"
-                  viewBox="0 0 24 24"
-                  width="18"
-                  height="18"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
-                  <path
-                    d="M16.5 16.5 21 21"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                </svg>
-                <input
-                  type="text"
-                  role="searchbox"
-                  value={zoneQuery}
-                  onChange={(event) => setZoneQuery(event.target.value)}
-                  placeholder={t["zoneFinder.placeholder"]}
-                  aria-label={t["zoneFinder.searchAria"]}
-                  aria-describedby="zone-finder-help"
-                  autoComplete="off"
-                  enterKeyHint="search"
-                />
-                {zoneQuery ? (
-                  <button
-                    type="button"
-                    className="zone-clear"
-                    onClick={() => {
-                      setZoneQuery("");
-                      setZonePicked(null);
-                    }}
-                    aria-label={t["zoneFinder.clear"]}
+              <div className="zone-search-row">
+                <div className="zone-search">
+                  <svg
+                    className="zone-search-icon"
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    aria-hidden="true"
+                    focusable="false"
                   >
-                    ×
-                  </button>
-                ) : null}
+                    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+                    <path
+                      d="M16.5 16.5 21 21"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <input
+                    type="text"
+                    role="searchbox"
+                    value={zoneQuery}
+                    onChange={(event) => setZoneQuery(event.target.value)}
+                    placeholder={t["zoneFinder.placeholder"]}
+                    aria-label={t["zoneFinder.searchAria"]}
+                    aria-describedby="zone-finder-help"
+                    autoComplete="off"
+                    enterKeyHint="search"
+                  />
+                  {zoneQuery ? (
+                    <button
+                      type="button"
+                      className="zone-clear"
+                      onClick={() => {
+                        setZoneQuery("");
+                        setZonePicked(null);
+                      }}
+                      aria-label={t["zoneFinder.clear"]}
+                    >
+                      ×
+                    </button>
+                  ) : null}
+                </div>
+                <label className="zone-transit-filter">
+                  <span className="sr-only">{t["zoneFinder.transitFilter"]}</span>
+                  <select
+                    value={transitLineFilter}
+                    aria-label={t["zoneFinder.transitFilter"]}
+                    onChange={(event) => {
+                      const line = event.target.value;
+                      setTransitLineFilter(line);
+                      const match = SAMPLES.find((item) => item.line === line);
+                      if (match) pickZone(match.slug);
+                    }}
+                  >
+                    <option value="">{t["zoneFinder.allTransit"]}</option>
+                    {SAMPLES.map((item) => (
+                      <option key={item.line} value={item.line}>
+                        {t["zoneFinder.lineOption"]} {item.line}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </div>
               <div className="zone-results" role="group" aria-labelledby="zone-finder-label">
                 {zoneResults.map((entry) => (
@@ -616,6 +643,27 @@ export default function Home() {
                     : t["zoneFinder.help"]}
               </p>
             </div>
+
+            <details className="transit-guide">
+              <summary>{t["transit.title"]}</summary>
+              <p>{t["transit.intro"]}</p>
+              <ul>
+                {TRANSIT_CORRIDORS.map((corridor) => (
+                  <li key={corridor.nameEs}>
+                    <span>{lang === "en" ? corridor.nameEn : corridor.nameEs}</span>
+                    <strong>{corridor.lines}</strong>
+                  </li>
+                ))}
+              </ul>
+              <div className="transit-guide-links">
+                <a href="https://appsvr.mardelplata.gob.ar/cuando/index.html" target="_blank" rel="noreferrer">
+                  {t["transit.official"]}
+                </a>
+                <a href="https://bondimdp.com.ar/acerca" target="_blank" rel="noreferrer">
+                  {t["transit.bondi"]}
+                </a>
+              </div>
+            </details>
 
             <div className="field">
               <span className="field-label" id="access-label">

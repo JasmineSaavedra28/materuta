@@ -31,6 +31,13 @@ const LEGAL_COPY: Record<Lang, { title: string; intro: string; updated: string; 
         ],
       },
       {
+        title: "Cookies y tecnologías similares",
+        paragraphs: [
+          "MateRuta no muestra publicidad ni usa cookies propias con fines publicitarios. Usa almacenamiento local y de sesión para recordar preferencias, el progreso de Mates y el último recorrido. El contador de visitas de Merry Shipmas guarda un identificador seudónimo en el navegador y registra visitas para las métricas del proyecto.",
+          "Los servicios externos que se cargan o abren desde MateRuta pueden tratar datos técnicos de conexión y aplicar sus propias tecnologías según sus políticas. Podés bloquear o borrar cookies y almacenamiento desde tu navegador; algunas funciones locales pueden dejar de conservar preferencias o recorridos.",
+        ],
+      },
+      {
         title: "Análisis de archivos GPX",
         paragraphs: [
           "Al analizar una ruta, el archivo GPX se envía al servidor de MateRuta y se procesa en un sandbox Linux de Luxor. El archivo puede contener coordenadas y alturas precisas. No subas recorridos que revelen tu domicilio, rutinas u otros lugares sensibles.",
@@ -61,7 +68,25 @@ const LEGAL_COPY: Record<Lang, { title: string; intro: string; updated: string; 
         title: "Uso y seguridad de las rutas",
         paragraphs: [
           "La distancia, el desnivel, el tiempo y el CO₂ son estimaciones, no una navegación oficial ni una garantía de que un camino esté abierto o sea seguro. Verificá el acceso, el clima, las condiciones del terreno y las indicaciones locales antes de salir. La información de mapas y lugares puede cambiar o contener errores.",
-          "Esta página describe el funcionamiento actual de MateRuta y no reemplaza asesoramiento legal. Para consultas sobre privacidad o atribuciones, contactá a la autora a través de la comunidad Mardelplata.dev.ar.",
+          "Esta página describe el funcionamiento actual de MateRuta y no reemplaza asesoramiento legal.",
+        ],
+      },
+      {
+        title: "Tus derechos",
+        paragraphs: [
+          "De acuerdo con la Ley N.º 25.326 de Protección de los Datos Personales de Argentina, podés solicitar acceso, rectificación, actualización o supresión de los datos personales que correspondan. Como MateRuta no tiene cuentas y guarda el recorrido en tu navegador, podés borrar esos datos desde Archivos o desde la configuración del navegador. Para consultas sobre datos tratados por el proyecto, contactá a la autora mediante la comunidad Mardelplata.dev.ar.",
+          "La Agencia de Acceso a la Información Pública (AAIP) es el órgano de control y recibe denuncias por incumplimientos de la normativa de datos personales.",
+        ],
+        items: [
+          { label: "Derechos sobre datos personales — AAIP", href: "https://www.argentina.gob.ar/aaip/datospersonales/derechos" },
+          { label: "Denuncias ante la AAIP", href: "https://www.argentina.gob.ar/denunciar-incumplimientos-de-la-ley-de-proteccion-de-datos-personales" },
+          { label: "Comunidad Mardelplata.dev.ar", href: "https://mardelplata.dev.ar/" },
+        ],
+      },
+      {
+        title: "Cambios en esta política",
+        paragraphs: [
+          "Podemos actualizar esta política si cambia MateRuta o los servicios que utiliza. La versión vigente y su fecha de actualización se publican en esta página.",
         ],
       },
     ],
@@ -83,6 +108,13 @@ const LEGAL_COPY: Record<Lang, { title: string; intro: string; updated: string; 
         paragraphs: [
           "No account is required. Your language, menu preference, Mates points, and latest route are stored in this browser's local storage. The saved route includes the GPX you uploaded and its results; you can delete it from Files. You can also clear this site's data in your browser settings.",
           "MateRuta uses local and session storage for these features. We do not claim that external services loaded by the site have no cookies or their own technical logs.",
+        ],
+      },
+      {
+        title: "Cookies and similar technologies",
+        paragraphs: [
+          "MateRuta does not show ads or use first-party cookies for advertising. It uses local and session storage to remember preferences, Mates progress, and the latest route. The Merry Shipmas visit counter stores a pseudonymous identifier in the browser and records visits for project metrics.",
+          "External services loaded or opened from MateRuta may process technical connection data and use their own technologies under their policies. You can block or clear cookies and storage in your browser; some local features may stop remembering preferences or routes.",
         ],
       },
       {
@@ -116,7 +148,25 @@ const LEGAL_COPY: Record<Lang, { title: string; intro: string; updated: string; 
         title: "Use and route safety",
         paragraphs: [
           "Distance, elevation, time, and CO₂ are estimates, not official navigation or a guarantee that a path is open or safe. Check access, weather, terrain, and local guidance before leaving. Map and place information may change or contain errors.",
-          "This page describes MateRuta's current behavior and is not legal advice. For privacy or attribution questions, contact the author through the Mardelplata.dev.ar community.",
+          "This page describes MateRuta's current behavior and is not legal advice.",
+        ],
+      },
+      {
+        title: "Your rights",
+        paragraphs: [
+          "Under Argentina's Personal Data Protection Law No. 25,326, you may request access to, rectification, updating, or deletion of applicable personal data. MateRuta has no accounts and stores your route in your browser; you can delete it from Files or your browser settings. For questions about data handled by the project, contact the author through the Mardelplata.dev.ar community.",
+          "The Agency for Access to Public Information (AAIP) is the data-protection authority and accepts complaints about violations of personal-data rules.",
+        ],
+        items: [
+          { label: "Personal data rights — AAIP", href: "https://www.argentina.gob.ar/aaip/datospersonales/derechos" },
+          { label: "File a complaint with AAIP", href: "https://www.argentina.gob.ar/denunciar-incumplimientos-de-la-ley-de-proteccion-de-datos-personales" },
+          { label: "Mardelplata.dev.ar community", href: "https://mardelplata.dev.ar/" },
+        ],
+      },
+      {
+        title: "Changes to this policy",
+        paragraphs: [
+          "We may update this policy when MateRuta or its services change. The current version and its update date are published on this page.",
         ],
       },
     ],
