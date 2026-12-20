@@ -213,6 +213,15 @@ export function Topbar({ onLangChange }: { onLangChange?: (next: Lang) => void }
           <span aria-hidden="true">🧉</span>
           {mates}
         </span>
+        <ReloadLink
+          className="topbar-landing-link"
+          href="/"
+          aria-label={t["nav.landing"]}
+          title={t["nav.landing"]}
+        >
+          <span aria-hidden="true">↖</span>
+          <span className="topbar-landing-label">{t["nav.landing"]}</span>
+        </ReloadLink>
       </div>
     </header>
   );

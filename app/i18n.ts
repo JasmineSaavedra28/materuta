@@ -136,6 +136,7 @@ const es = {
   "nav.files": "Archivos",
   "nav.outings": "Salidas",
   "nav.profile": "Perfil",
+  "nav.landing": "Volver a la portada",
   "nav.collapse": "Ocultar menú",
   "nav.expand": "Mostrar menú",
 
@@ -386,6 +387,7 @@ const en: Copy = {
   "nav.files": "Files",
   "nav.outings": "Outings",
   "nav.profile": "Profile",
+  "nav.landing": "Back to landing page",
   "nav.collapse": "Hide menu",
   "nav.expand": "Show menu",
 

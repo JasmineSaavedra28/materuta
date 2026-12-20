@@ -3695,6 +3695,25 @@ h2,
   gap: 10px;
 }
 
+.topbar-landing-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--r-s);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.topbar-landing-link > span:first-child {
+  font-size: 1rem;
+}
+
 .chip-mates {
   height: 38px;
   padding: 0 12px 0 10px;
@@ -4876,6 +4895,20 @@ h2,
   .segmented-lang {
     border-color: rgba(248, 250, 243, 0.34);
     background: rgba(248, 250, 243, 0.06);
+  }
+
+  .topbar-landing-link {
+    width: 36px;
+    min-height: 36px;
+    justify-content: center;
+    padding: 0;
+    border-color: rgba(248, 250, 243, 0.34);
+    color: var(--paper);
+    font-size: 1rem;
+  }
+
+  .topbar-landing-label {
+    display: none;
   }
 
   .segmented-lang .segment {
