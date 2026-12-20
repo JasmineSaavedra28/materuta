@@ -1,10 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import "leaflet/dist/leaflet.css";
+import "maplibre-gl/dist/maplibre-gl.css";
 import { copy, fill, type Lang } from "./i18n";
 
 type LatLon = [number, number];
+
+const MAPLIBRE_WORKER_URL = new URL(
+  "../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs",
+  import.meta.url
+).toString();
 
 export type MapPlace = {
   id: string;
@@ -40,12 +45,13 @@ export default function RouteMapLive({
   useEffect(() => {
     if (track.length < 2) return;
 
-    let map: import("leaflet").Map | null = null;
+    let map: import("maplibre-gl").Map | null = null;
     let cancelled = false;
 
     void (async () => {
-      const L = (await import("leaflet")).default;
+      const maplibre = await import("maplibre-gl");
       if (cancelled || !boxRef.current) return;
+      maplibre.setWorkerUrl(MAPLIBRE_WORKER_URL);
 
       // En pantallas táctiles el mapa no se arrastra con un dedo: así la página
       // sigue haciendo scroll. Pinch y los botones de zoom siguen funcionando.
@@ -53,64 +59,110 @@ export default function RouteMapLive({
         typeof window.matchMedia === "function" &&
         window.matchMedia("(pointer: coarse)").matches;
 
-      map = L.map(boxRef.current, {
-        scrollWheelZoom: false,
-        zoomControl: controls,
-        attributionControl: true,
-        dragging: interactive && !coarse,
-        touchZoom: interactive,
+      map = new maplibre.Map({
+        container: boxRef.current,
+        style: "https://tiles.openfreemap.org/styles/liberty",
+        center: [track[0][1], track[0][0]],
+        zoom: 12,
+        attributionControl: { compact: true },
+        interactive,
+        scrollZoom: false,
+        dragPan: interactive && !coarse,
+        touchZoomRotate: interactive,
+        touchPitch: false,
         doubleClickZoom: interactive,
         boxZoom: interactive,
         keyboard: interactive,
       });
 
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noreferrer">OpenStreetMap</a>',
-      }).addTo(map);
-
-      const line = track.map(([lat, lon]) => [lat, lon] as LatLon);
-
-      L.polyline(line, {
-        color: "#dc4820",
-        weight: 4,
-        opacity: 0.95,
-        lineJoin: "round",
-        lineCap: "round",
-        smoothFactor: 0.8,
-      }).addTo(map);
-
-      L.circleMarker(line[0], {
-        radius: 6,
-        color: "#f8faf3",
-        weight: 2,
-        fillColor: "#0c2624",
-        fillOpacity: 1,
-      }).addTo(map);
-
-      L.circleMarker(line[line.length - 1], {
-        radius: 6,
-        color: "#f8faf3",
-        weight: 2,
-        fillColor: "#dc4820",
-        fillOpacity: 1,
-      }).addTo(map);
-
-      for (const place of places) {
-        L.circleMarker([place.lat, place.lon], {
-          radius: 5,
-          color: "#0c5b4b",
-          weight: 2,
-          fillColor: "#f8faf3",
-          fillOpacity: 1,
-        })
-          .addTo(map)
-          .bindTooltip(place.name, { direction: "top", offset: [0, -6], className: "place-tip" })
-          .on("click", () => selectRef.current?.(place.id));
+      if (controls) {
+        map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
       }
 
-      map.fitBounds(L.latLngBounds(line), { padding: [18, 18] });
+      const line = track.map(([lat, lon]) => [lon, lat] as [number, number]);
+      const routeFeature = {
+        type: "Feature",
+        properties: {},
+        geometry: { type: "LineString", coordinates: line },
+      } as const;
+      const endpointFeatures = [
+        { type: "Feature", properties: { kind: "start" }, geometry: { type: "Point", coordinates: line[0] } },
+        {
+          type: "Feature",
+          properties: { kind: "end" },
+          geometry: { type: "Point", coordinates: line[line.length - 1] },
+        },
+      ] as const;
+      const placeFeatures = places.map((place) => ({
+        type: "Feature" as const,
+        properties: { id: place.id, name: place.name },
+        geometry: { type: "Point" as const, coordinates: [place.lon, place.lat] as [number, number] },
+      }));
+
+      map.on("load", () => {
+        if (cancelled || !map) return;
+
+        map.addSource("route", { type: "geojson", data: routeFeature });
+        map.addLayer({
+          id: "route-line",
+          type: "line",
+          source: "route",
+          paint: {
+            "line-color": "#dc4820",
+            "line-width": 4,
+            "line-opacity": 0.95,
+          },
+          layout: { "line-join": "round", "line-cap": "round" },
+        });
+
+        map.addSource("route-endpoints", {
+          type: "geojson",
+          data: { type: "FeatureCollection", features: endpointFeatures },
+        });
+        map.addLayer({
+          id: "route-endpoint-circles",
+          type: "circle",
+          source: "route-endpoints",
+          paint: {
+            "circle-radius": 7,
+            "circle-color": ["match", ["get", "kind"], "start", "#0c2624", "#dc4820"],
+            "circle-stroke-color": "#f8faf3",
+            "circle-stroke-width": 2,
+          },
+        });
+
+        if (placeFeatures.length) {
+          map.addSource("places", {
+            type: "geojson",
+            data: { type: "FeatureCollection", features: placeFeatures },
+          });
+          map.addLayer({
+            id: "place-circles",
+            type: "circle",
+            source: "places",
+            paint: {
+              "circle-radius": 6,
+              "circle-color": "#f8faf3",
+              "circle-stroke-color": "#0c5b4b",
+              "circle-stroke-width": 2,
+            },
+          });
+          map.on("click", "place-circles", (event) => {
+            const id = event.features?.[0]?.properties?.id;
+            if (typeof id === "string") selectRef.current?.(id);
+          });
+          map.on("mouseenter", "place-circles", () => {
+            if (map) map.getCanvas().style.cursor = "pointer";
+          });
+          map.on("mouseleave", "place-circles", () => {
+            if (map) map.getCanvas().style.cursor = "";
+          });
+        }
+
+        const bounds = new maplibre.LngLatBounds();
+        for (const point of line) bounds.extend(point);
+        map.fitBounds(bounds, { padding: 28, maxZoom: 15 });
+      });
     })();
 
     return () => {

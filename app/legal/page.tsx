@@ -40,10 +40,12 @@ const LEGAL_COPY: Record<Lang, { title: string; intro: string; updated: string; 
       {
         title: "Mapas, navegación y fichas de lugares",
         paragraphs: [
-          "Los mapas usan teselas y datos de OpenStreetMap. Al abrir una ficha de lugar se consulta Wikimedia Commons y Wikipedia. Si elegís abrir la navegación, MateRuta abre Google Maps con un punto del recorrido. Esos servicios reciben las solicitudes necesarias para responder; sus propias políticas rigen el tratamiento de los datos técnicos de conexión.",
-          "La atribución y licencia de los datos cartográficos de OpenStreetMap se describen en su sitio oficial.",
+          "El mapa interactivo se dibuja con MapLibre y usa teselas vectoriales de OpenFreeMap, basadas en datos de OpenMapTiles y OpenStreetMap. El kit offline descarga por separado teselas raster de OpenStreetMap. Al abrir una ficha de lugar se consulta Wikimedia Commons y Wikipedia. Si elegís abrir la navegación, MateRuta abre Google Maps con un punto del recorrido. Esos servicios reciben las solicitudes necesarias para responder; sus propias políticas rigen el tratamiento de los datos técnicos de conexión.",
+          "OpenFreeMap usa Cloudflare como CDN. La atribución y licencia de los datos cartográficos de OpenStreetMap se describen en sus sitios oficiales.",
         ],
         items: [
+          { label: "Privacidad de OpenFreeMap", href: "https://openfreemap.org/privacy/" },
+          { label: "Términos de OpenFreeMap", href: "https://openfreemap.org/tos/" },
           { label: "Derechos de autor y licencia de OpenStreetMap", href: "https://www.openstreetmap.org/copyright" },
           { label: "Política de privacidad de Wikimedia", href: "https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" },
           { label: "Política de privacidad de Google", href: "https://policies.google.com/privacy" },
@@ -93,10 +95,12 @@ const LEGAL_COPY: Record<Lang, { title: string; intro: string; updated: string; 
       {
         title: "Maps, navigation, and place details",
         paragraphs: [
-          "Maps use OpenStreetMap tiles and data. Opening a place detail queries Wikimedia Commons and Wikipedia. If you choose to open navigation, MateRuta opens Google Maps with a point from the route. Those services receive the requests needed to respond; their own policies govern technical connection data.",
-          "OpenStreetMap's official site describes the attribution and license for its map data.",
+          "The interactive map is rendered with MapLibre and uses OpenFreeMap vector tiles, based on OpenMapTiles and OpenStreetMap data. The offline kit separately downloads OpenStreetMap raster tiles. Opening a place detail queries Wikimedia Commons and Wikipedia. If you choose to open navigation, MateRuta opens Google Maps with a point from the route. Those services receive the requests needed to respond; their own policies govern technical connection data.",
+          "OpenFreeMap uses Cloudflare as a CDN. Official sites describe OpenFreeMap's terms and privacy practices, and OpenStreetMap's attribution and data license.",
         ],
         items: [
+          { label: "OpenFreeMap privacy policy", href: "https://openfreemap.org/privacy/" },
+          { label: "OpenFreeMap terms of service", href: "https://openfreemap.org/tos/" },
           { label: "OpenStreetMap copyright and license", href: "https://www.openstreetmap.org/copyright" },
           { label: "Wikimedia privacy policy", href: "https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" },
           { label: "Google privacy policy", href: "https://policies.google.com/privacy" },
