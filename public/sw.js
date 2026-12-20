@@ -1,7 +1,11 @@
 /* MateRuta service worker: app instalable y disponible sin señal. */
-const VERSION = "materuta-v2";
+const VERSION = "materuta-v3";
 const CORE = [
   "/",
+  "/mates",
+  "/archivos",
+  "/salidas",
+  "/perfil",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -11,11 +15,13 @@ const CORE = [
   "/samples/chapadmalal-marquesado.gpx",
 ];
 
+const cacheKey = (path) => new URL(path, self.location.origin).href;
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(VERSION)
-      .then((cache) => Promise.allSettled(CORE.map((url) => cache.add(url))))
+      .then((cache) => Promise.allSettled(CORE.map((url) => cache.add(cacheKey(url)))))
       .then(() => self.skipWaiting())
   );
 });
@@ -40,20 +46,28 @@ self.addEventListener("fetch", (event) => {
   // El análisis siempre necesita red: nunca se cachea.
   if (url.pathname.startsWith("/api/")) return;
 
-  // Navegación: red primero, y si no hay señal, la app guardada.
+  // Navegación: red primero y, sin señal, la página guardada de esa ruta.
   if (request.mode === "navigate") {
+    const path = url.pathname.replace(/\/+$/, "") || "/";
     event.respondWith(
       fetch(request)
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(VERSION).then((cache) => cache.put("/", copy));
+            caches.open(VERSION).then((cache) => cache.put(cacheKey(path), copy));
           }
           return response;
         })
-        .catch(() =>
-          caches.match("/").then((cached) => cached || caches.match(request))
-        )
+        .catch(async () => {
+          const exact = await caches.match(cacheKey(path));
+          if (exact) return exact;
+          const root = await caches.match(cacheKey("/"));
+          if (root) return root;
+          return new Response("Sin conexión", {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          });
+        })
     );
     return;
   }
@@ -84,7 +98,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Resto (por ejemplo imágenes optimizadas): red primero con respaldo en caché.
+  // Resto (imágenes optimizadas, datos de navegación): red primero con respaldo exacto.
   event.respondWith(
     fetch(request)
       .then((response) => {
@@ -94,6 +108,9 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request))
+      .catch(async () => {
+        const cached = await caches.match(request);
+        return cached || new Response("", { status: 503 });
+      })
   );
 });

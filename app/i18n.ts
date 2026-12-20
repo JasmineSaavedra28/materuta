@@ -81,19 +81,25 @@ const es = {
     "El navegador bloqueó la pestaña nueva. Habilitala o usá el botón de descarga.",
   "notice.gpx": "Recorrido .gpx descargado. Abrilo en Wikiloc, OsmAnd o Google Earth.",
   "nav.aria": "Menú de la app",
+  "nav.sections": "Secciones",
   "nav.home": "Inicio",
   "nav.mates": "Mates",
   "nav.files": "Archivos",
   "nav.outings": "Salidas",
   "nav.profile": "Perfil",
-  "menu.close": "Cerrar menú",
+  "nav.collapse": "Ocultar menú",
+  "nav.expand": "Mostrar menú",
 
   "files.title": "Tus archivos",
-  "files.intro": "Todo lo de la ruta analizada para salir sin señal.",
+  "files.intro":
+    "Tu último recorrido analizado, con todo listo para bajar y salir sin señal.",
   "files.summary": "{km} km · {mode}",
   "files.empty":
-    "Todavía no analizaste una ruta. Tocá un recorrido de muestra o subí tu .gpx y después volvés acá.",
+    "Todavía no analizaste una ruta. Elegí un recorrido de muestra o subí tu .gpx y volvés acá.",
   "files.choose": "Elegir una ruta",
+  "files.loading": "Buscando tu último recorrido en este navegador…",
+  "files.saved": "Se guarda solo en este navegador.",
+  "files.delete": "Borrar de este navegador",
   "files.kitNote":
     "El kit offline incluye el mapa, el perfil de elevación, la ficha de la zona y el QR; en el celular abre Google Maps al bajarlo.",
 
@@ -107,6 +113,8 @@ const es = {
   "profile.installValue": "PWA. Si tu navegador lo permite, usá el botón de arriba.",
   "profile.seeMates": "Ver programa de Mates",
   "profile.seeOutings": "Ver las salidas",
+  "profile.files": "Ver mis archivos",
+  "profile.loading": "Buscando en este navegador…",
   "print.qrNote":
     "Escaneá el QR para abrir el recorrido en el celular. El archivo .gpx completo se descarga desde el kit offline.",
   "footnote.auto":
@@ -133,6 +141,7 @@ const es = {
   "mates.title": "Tus Mates",
   "mates.intro":
     "Caminar suma: cada ruta que analizás o kit que descargás te da Mates en este navegador, sin cuenta. MateRuta es una app de prueba, así que el beneficio en las salidas de Pura Aventura MDQ, el emprendimiento de Fernanda en Mar del Plata, todavía no está disponible para canjear.",
+  "mates.how": "Cómo sumar Mates",
   "mates.goal": "Meta {n}",
   "mates.unlocked":
     "Llegaste a la meta de prueba. Esta función todavía no está disponible: el beneficio aún no se puede canjear.",
@@ -145,6 +154,8 @@ const es = {
   "mates.note":
     "App de prueba: los Mates se guardan solo en este navegador y el beneficio aún no está activo. Cuando Fernanda termine de definir los descuentos, se coordinarían en una salida mostrando este contador.",
   "mates.link": "Conocé Pura Aventura MDQ",
+  "mates.ctaRoute": "Analizar una ruta",
+  "mates.ctaOutings": "Ver las salidas",
 
   "gallery.title": "Las salidas, en fotos",
   "gallery.fallbackTitle": "Fotos de las salidas",
@@ -154,8 +165,17 @@ const es = {
     "Acá van las fotos que saca Jaz Saavedra en las salidas de {venture}. Por ahora están en {instagram}.",
   "gallery.fallback2":
     "Para caminar en grupo, {venture} es el emprendimiento de Fernanda, coordinadora de salidas en Mar del Plata.",
+  "outings.title": "Salidas de Pura Aventura MDQ",
+  "outings.intro":
+    "Fotos de las salidas de {venture} en Mar del Plata: caminantes, laguna, médanos y mar.",
+  "outings.groupTitle": "Caminar en grupo",
+  "outings.groupText":
+    "{venture} es el emprendimiento de Fernanda, coordinadora de salidas en Mar del Plata. Las fotos de las salidas son de Jaz Saavedra.",
+  "outings.followVenture": "Seguir a Pura Aventura",
+  "outings.followInstagram": "Fotos en Instagram",
+  "outings.ctaRoute": "Elegir una ruta para caminar",
 
-  "foot.version": "versión 2 · General Pueyrredón",
+  "foot.version": "versión 3 · General Pueyrredón",
   "foot.sandbox": "Rutas procesadas en un sandbox Linux de Luxor",
 
   "place.photoAlt": "Foto de {name}",
@@ -260,19 +280,25 @@ const en: Copy = {
   "notice.kitBlocked": "The browser blocked the new tab. Allow pop-ups or use the download button.",
   "notice.gpx": "Route .gpx downloaded. Open it in Wikiloc, OsmAnd or Google Earth.",
   "nav.aria": "App menu",
+  "nav.sections": "Sections",
   "nav.home": "Home",
   "nav.mates": "Mates",
   "nav.files": "Files",
   "nav.outings": "Outings",
   "nav.profile": "Profile",
-  "menu.close": "Close menu",
+  "nav.collapse": "Hide menu",
+  "nav.expand": "Show menu",
 
   "files.title": "Your files",
-  "files.intro": "Everything for the analyzed route so you can head out offline.",
+  "files.intro":
+    "Your latest analyzed route, with everything ready to download and head out offline.",
   "files.summary": "{km} km · {mode}",
   "files.empty":
-    "You haven't analyzed a route yet. Tap a sample route or upload your .gpx and come back here.",
+    "You haven't analyzed a route yet. Pick a sample route or upload your .gpx and come back here.",
   "files.choose": "Choose a route",
+  "files.loading": "Looking for your latest route in this browser…",
+  "files.saved": "Saved only in this browser.",
+  "files.delete": "Delete from this browser",
   "files.kitNote":
     "The offline kit includes the map, elevation profile, area guide and QR; on a phone it opens Google Maps when downloaded.",
 
@@ -286,6 +312,8 @@ const en: Copy = {
   "profile.installValue": "PWA. If your browser allows it, use the button at the top.",
   "profile.seeMates": "See Mates program",
   "profile.seeOutings": "See outings",
+  "profile.files": "See my files",
+  "profile.loading": "Searching this browser…",
   "print.qrNote":
     "Scan the QR to open the route on your phone. The full .gpx file downloads from the offline kit.",
   "footnote.auto":
@@ -312,6 +340,7 @@ const en: Copy = {
   "mates.title": "Your Mates",
   "mates.intro":
     "Walking adds up: every route you analyze or kit you download earns Mates in this browser, no account needed. MateRuta is a test app, so the perk on Pura Aventura MDQ outings, Fernanda's venture in Mar del Plata, isn't available to redeem yet.",
+  "mates.how": "How to earn Mates",
   "mates.goal": "Goal {n}",
   "mates.unlocked":
     "You reached the test goal. This feature isn't available yet: the perk can't be redeemed for now.",
@@ -324,6 +353,8 @@ const en: Copy = {
   "mates.note":
     "Test app: Mates are saved only in this browser and the perk isn't active yet. Once Fernanda finalizes the discounts, they would be arranged on an outing by showing this counter.",
   "mates.link": "Meet Pura Aventura MDQ",
+  "mates.ctaRoute": "Analyze a route",
+  "mates.ctaOutings": "See outings",
 
   "gallery.title": "Outings in photos",
   "gallery.fallbackTitle": "Outing photos",
@@ -333,8 +364,17 @@ const en: Copy = {
     "Jaz Saavedra's outing photos go here. For now they're on {instagram}.",
   "gallery.fallback2":
     "To walk in a group, {venture} is Fernanda's venture — she coordinates outings in Mar del Plata.",
+  "outings.title": "Pura Aventura MDQ outings",
+  "outings.intro":
+    "Photos from {venture} outings in Mar del Plata: walkers, lagoon, dunes and sea.",
+  "outings.groupTitle": "Walking in a group",
+  "outings.groupText":
+    "{venture} is Fernanda's venture; she coordinates outings in Mar del Plata. Outing photos are by Jaz Saavedra.",
+  "outings.followVenture": "Follow Pura Aventura",
+  "outings.followInstagram": "Photos on Instagram",
+  "outings.ctaRoute": "Choose a route to walk",
 
-  "foot.version": "version 2 · General Pueyrredón",
+  "foot.version": "version 3 · General Pueyrredón",
   "foot.sandbox": "Routes processed in a Luxor Linux sandbox",
 
   "place.photoAlt": "Photo of {name}",

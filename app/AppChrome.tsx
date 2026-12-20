@@ -1,0 +1,279 @@
+"use client";
+
+import {
+  useEffect,
+  useSyncExternalStore,
+  type AnchorHTMLAttributes,
+  type ReactNode,
+} from "react";
+import { usePathname } from "next/navigation";
+import { PwaInstallButton, PwaRegister } from "./Pwa";
+import { copy, fill, LANGS, type Lang } from "./i18n";
+import { useLang, useMates, writeLang } from "./client-state";
+
+/**
+ * Enlace interno con navegación completa para que el service worker pueda
+ * servir cada ruta cacheada cuando no hay señal.
+ */
+export function ReloadLink({
+  href,
+  children,
+  ...rest
+}: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
+  return (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  );
+}
+
+type NavIconId = "home" | "mates" | "files" | "outings" | "profile";
+
+const NAV_ITEMS: {
+  href: string;
+  key: "nav.home" | "nav.mates" | "nav.files" | "nav.outings" | "nav.profile";
+  icon: NavIconId;
+}[] = [
+  { href: "/", key: "nav.home", icon: "home" },
+  { href: "/mates", key: "nav.mates", icon: "mates" },
+  { href: "/archivos", key: "nav.files", icon: "files" },
+  { href: "/salidas", key: "nav.outings", icon: "outings" },
+  { href: "/perfil", key: "nav.profile", icon: "profile" },
+];
+
+function isActive(pathname: string | null, href: string): boolean {
+  if (!pathname) return false;
+  const path = pathname.replace(/\/+$/, "") || "/";
+  if (href === "/") return path === "/";
+  return path === href || path.startsWith(`${href}/`);
+}
+
+function NavIcon({ id }: { id: NavIconId }) {
+  return (
+    <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      {id === "home" ? (
+        <>
+          <path d="M3.5 10.5 12 3.5l8.5 7" />
+          <path d="M5.5 9.5V20h13V9.5" />
+          <path d="M10 20v-5.5h4V20" />
+        </>
+      ) : null}
+      {id === "mates" ? (
+        <>
+          <ellipse cx="12" cy="8.5" rx="4.5" ry="1.6" />
+          <path d="M7.5 8.5v4a4.5 4.5 0 0 0 9 0v-4" />
+          <path d="M13.3 8.2 15.8 3.6l1.6.8" />
+        </>
+      ) : null}
+      {id === "files" ? (
+        <>
+          <path d="M12 3.5v11.5" />
+          <path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+          <path d="M4.5 19.5h15" />
+        </>
+      ) : null}
+      {id === "outings" ? (
+        <>
+          <rect x="3.5" y="7" width="17" height="13" rx="2.5" />
+          <circle cx="12" cy="13.5" r="3.5" />
+          <path d="M8.5 7 10 4.5h4L15.5 7" />
+        </>
+      ) : null}
+      {id === "profile" ? (
+        <>
+          <circle cx="12" cy="8" r="3.5" />
+          <path d="M4.5 20c.8-4 3.6-6 7.5-6s6.7 2 7.5 6" />
+        </>
+      ) : null}
+    </svg>
+  );
+}
+
+const SIDEBAR_KEY = "materuta_sidebar";
+const SIDEBAR_EVENT = "materuta:sidebar";
+
+function readSidebarCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_KEY) === "rail";
+  } catch {
+    return false;
+  }
+}
+
+function serverSidebarCollapsed(): boolean {
+  return false;
+}
+
+function subscribeSidebar(onChange: () => void): () => void {
+  window.addEventListener(SIDEBAR_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(SIDEBAR_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+/** Menú lateral de escritorio, estilo Instagram: se colapsa a una barra de íconos. */
+export function SideNav() {
+  const lang = useLang();
+  const t = copy(lang);
+  const pathname = usePathname();
+  const collapsed = useSyncExternalStore(
+    subscribeSidebar,
+    readSidebarCollapsed,
+    serverSidebarCollapsed
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.sidebar = collapsed ? "rail" : "wide";
+  }, [collapsed]);
+
+  const toggle = () => {
+    try {
+      window.localStorage.setItem(SIDEBAR_KEY, collapsed ? "wide" : "rail");
+    } catch {
+      /* almacenamiento no disponible */
+    }
+    window.dispatchEvent(new Event(SIDEBAR_EVENT));
+  };
+
+  return (
+    <aside className="sidenav" aria-label={t["nav.sections"]}>
+      <ReloadLink className="sidenav-brand" href="/" aria-label="MateRuta">
+        <span className="sidenav-brand-mark" aria-hidden="true">
+          🧉
+        </span>
+        <span className="sidenav-brand-name">MateRuta</span>
+      </ReloadLink>
+      <nav className="sidenav-nav" aria-label={t["nav.sections"]}>
+        {NAV_ITEMS.map((item) => (
+          <ReloadLink
+            key={item.href}
+            className="sidenav-item"
+            href={item.href}
+            aria-current={isActive(pathname, item.href) ? "page" : undefined}
+            title={t[item.key]}
+          >
+            <NavIcon id={item.icon} />
+            <span className="sidenav-label">{t[item.key]}</span>
+          </ReloadLink>
+        ))}
+      </nav>
+      <button
+        type="button"
+        className="sidenav-toggle"
+        onClick={toggle}
+        aria-label={collapsed ? t["nav.expand"] : t["nav.collapse"]}
+        title={collapsed ? t["nav.expand"] : t["nav.collapse"]}
+      >
+        <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d={collapsed ? "m9 5 7 7-7 7" : "m15 5-7 7 7 7"} />
+        </svg>
+        <span className="sidenav-label">{collapsed ? t["nav.expand"] : t["nav.collapse"]}</span>
+      </button>
+    </aside>
+  );
+}
+
+export function Topbar({ onLangChange }: { onLangChange?: (next: Lang) => void }) {
+  const lang = useLang();
+  const mates = useMates();
+  const t = copy(lang);
+
+  const chooseLang = (next: Lang) => {
+    if (onLangChange) onLangChange(next);
+    else writeLang(next);
+  };
+
+  return (
+    <header className="topbar">
+      <ReloadLink className="brand" href="/">
+        MateRuta
+      </ReloadLink>
+      <div className="topbar-end">
+        <PwaInstallButton label={t["install.label"]} ariaLabel={t["install.aria"]} />
+        <div
+          className="segmented segmented-small segmented-lang"
+          role="group"
+          aria-label={t["lang.label"]}
+        >
+          {LANGS.map((code) => (
+            <button
+              key={code}
+              type="button"
+              className="segment"
+              aria-pressed={lang === code}
+              onClick={() => chooseLang(code)}
+            >
+              {code === "es" ? "ES" : "EN"}
+            </button>
+          ))}
+        </div>
+        <span className="chip-mates" aria-label={fill(t["mates.chipAria"], { n: mates })}>
+          <span aria-hidden="true">🧉</span>
+          {mates}
+        </span>
+      </div>
+    </header>
+  );
+}
+
+/** Menú inferior: solo aparece en el celular o en la app instalada en pantalla chica. */
+export function BottomNav() {
+  const lang = useLang();
+  const t = copy(lang);
+  const pathname = usePathname();
+
+  return (
+    <nav className="bottom-nav" aria-label={t["nav.aria"]}>
+      {NAV_ITEMS.map((item) => (
+        <ReloadLink
+          key={item.href}
+          className="bottom-nav-item"
+          href={item.href}
+          aria-current={isActive(pathname, item.href) ? "page" : undefined}
+        >
+          <NavIcon id={item.icon} />
+          <span>{t[item.key]}</span>
+        </ReloadLink>
+      ))}
+    </nav>
+  );
+}
+
+export function SiteFoot() {
+  const lang = useLang();
+  const t = copy(lang);
+  return (
+    <footer className="foot">
+      <span>
+        <b>MateRuta</b> · {t["foot.version"]}
+      </span>
+      <span>{t["foot.sandbox"]}</span>
+    </footer>
+  );
+}
+
+/** Envoltura común: menú lateral en compu, menú inferior en celular. */
+export function AppFrame({
+  children,
+  onLangChange,
+}: {
+  children: ReactNode;
+  onLangChange?: (next: Lang) => void;
+}) {
+  return (
+    <div className="app-shell">
+      <PwaRegister />
+      <SideNav />
+      <div className="site-main">
+        <div className="app">
+          <Topbar onLangChange={onLangChange} />
+          {children}
+          <SiteFoot />
+        </div>
+      </div>
+      <BottomNav />
+    </div>
+  );
+}
