@@ -54,14 +54,15 @@ for (const sample of samples) {
     const lat = tag.match(/lat="(-?\d+(?:\.\d+)?)"/i);
     const lon = tag.match(/lon="(-?\d+(?:\.\d+)?)"/i);
     const ele = tag.match(/<ele>(-?\d+(?:\.\d+)?)<\/ele>/i);
-    if (lat && lon) points.push([Number(lat[1]), Number(lon[1]), ele ? Number(ele[1]) : 0]);
+    if (lat && lon) points.push([Number(lat[1]), Number(lon[1]), ele ? Number(ele[1]) : null]);
   }
 
+  const hasElevation = points.every((point) => point[2] !== null);
   let km = 0;
   let gain = 0;
   for (let i = 1; i < points.length; i += 1) {
     km += haversine(points[i - 1], points[i]);
-    gain += Math.max(0, points[i][2] - points[i - 1][2]);
+    if (hasElevation) gain += Math.max(0, points[i][2] - points[i - 1][2]);
   }
 
   const step = Math.max(1, Math.ceil(points.length / 120));
@@ -72,7 +73,7 @@ for (const sample of samples) {
   out.push({
     ...sample,
     km: Number(km.toFixed(2)),
-    gain: Math.round(gain),
+    gain: hasElevation ? Math.round(gain) : null,
     minutes: walkTime(km),
     track,
   });

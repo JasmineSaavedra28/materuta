@@ -122,11 +122,22 @@ const es = {
   "result.start": "Salida",
   "result.end": "Llegada",
   "result.range": "{min} a {max} m",
+  "result.rangeUnavailable": "Elevación no disponible",
   "result.gainLine":
     "Terreno: de {min} a {max} m sobre el nivel del mar ({diff} m de diferencia en {km} km). La subida acumulada de {gain} m suma cada repecho del camino; no es una subida seguida.",
+  "result.elevationUnavailable":
+    "Este GPX no trae datos de elevación, así que no estimamos ni mostramos un perfil.",
+  "result.elevationIntroSample":
+    "Perfil estimado con GLO-30 (30 m) a partir del trazado. No es una medición de campo.",
+  "result.gainLineSample":
+    "Alturas estimadas con GLO-30 (30 m), no medidas en campo. Terreno: de {min} a {max} m sobre el nivel del mar ({diff} m de diferencia en {km} km). La subida acumulada de {gain} m suma cada repecho del camino; no es una subida seguida.",
+  "elevation.unavailable": "No disponible",
+  "elevation.sampleNote": "Alturas estimadas con GLO-30 (30 m); no son mediciones de campo.",
   "stat.distance": "Distancia",
   "stat.gain": "Subida acumulada",
   "stat.gainHint": "suma de repechos",
+  "stat.gainHintSample": "estimación GLO-30",
+  "stat.gainHintUnavailable": "el GPX no trae alturas",
   "stat.time": "Tiempo a pie",
   "stat.co2": "CO₂ evitado",
   "action.pdf": "Guardar PDF con el mapa",
@@ -390,11 +401,22 @@ const en: Copy = {
   "result.start": "Start",
   "result.end": "Finish",
   "result.range": "{min} to {max} m",
+  "result.rangeUnavailable": "Elevation unavailable",
   "result.gainLine":
     "Ground: {min} to {max} m above sea level ({diff} m difference over {km} km). The {gain} m cumulative climb adds up every small rise along the way; it is not one continuous climb.",
+  "result.elevationUnavailable":
+    "This GPX has no elevation data, so we don't estimate or show a profile.",
+  "result.elevationIntroSample":
+    "Profile estimated with GLO-30 (30 m) from the track. It is not a field measurement.",
+  "result.gainLineSample":
+    "Heights estimated with GLO-30 (30 m), not measured on the ground. Ground: {min} to {max} m above sea level ({diff} m difference over {km} km). The {gain} m cumulative climb adds up every small rise along the way; it is not one continuous climb.",
+  "elevation.unavailable": "Not available",
+  "elevation.sampleNote": "Heights estimated with GLO-30 (30 m); not field measurements.",
   "stat.distance": "Distance",
   "stat.gain": "Total climb",
   "stat.gainHint": "sum of every rise",
+  "stat.gainHintSample": "GLO-30 estimate",
+  "stat.gainHintUnavailable": "no heights in the GPX",
   "stat.time": "Walking time",
   "stat.co2": "CO₂ avoided",
   "action.pdf": "Save PDF with map",

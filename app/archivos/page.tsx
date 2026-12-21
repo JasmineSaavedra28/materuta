@@ -80,9 +80,13 @@ export default function ArchivosPage() {
               </div>
               <div className="card card-filled stat">
                 <span className="label-medium">{t["stat.gain"]}</span>
-                <span className="stat-value">
-                  {Math.round(route.stats.elevationGainM)} <small>m</small>
-                </span>
+                {route.stats.elevationGainM !== null ? (
+                  <span className="stat-value">
+                    {Math.round(route.stats.elevationGainM)} <small>m</small>
+                  </span>
+                ) : (
+                  <span className="stat-value stat-missing">{t["elevation.unavailable"]}</span>
+                )}
               </div>
               <div className="card card-filled stat">
                 <span className="label-medium">{t["stat.time"]}</span>

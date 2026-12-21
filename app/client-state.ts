@@ -14,7 +14,7 @@ export type Sample = {
   place: string;
   placeEn?: string;
   km: number;
-  gain: number;
+  gain: number | null;
   minutes: string;
   track: Point[];
   waterReferences?: { name: string; lat: number; lon: number }[];
@@ -33,7 +33,7 @@ export const MODES: { id: Mode }[] = [
 
 export type Stats = {
   distanceKm: number;
-  elevationGainM: number;
+  elevationGainM: number | null;
   walkingTime: string;
   co2AvoidedKg: number;
   points: number;
@@ -258,7 +258,7 @@ function parseStoredRoute(raw: string): Analysis | null {
       typeof data.mapUrl !== "string" ||
       !data.stats ||
       typeof data.stats.distanceKm !== "number" ||
-      typeof data.stats.elevationGainM !== "number" ||
+      (typeof data.stats.elevationGainM !== "number" && data.stats.elevationGainM !== null) ||
       typeof data.stats.walkingTime !== "string" ||
       typeof data.stats.co2AvoidedKg !== "number" ||
       !Array.isArray(data.profile) ||

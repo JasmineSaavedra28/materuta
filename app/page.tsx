@@ -523,8 +523,11 @@ export function AppHome() {
 
   const profile = analysis?.profile ?? [];
   const eles = profile.map((p) => p[1]);
-  const minEle = eles.length ? Math.round(Math.min(...eles)) : 0;
-  const maxEle = eles.length ? Math.round(Math.max(...eles)) : 0;
+  const gainM = analysis?.stats.elevationGainM ?? null;
+  const hasElevation = gainM !== null && eles.length >= 2;
+  const isSampleRoute = Boolean(analysis?.sampleSlug);
+  const minEle = hasElevation ? Math.round(Math.min(...eles)) : null;
+  const maxEle = hasElevation ? Math.round(Math.max(...eles)) : null;
   const recomputing = busy === "mode" || busy === "lang";
   const zoneBase = useMemo(() => (analysis ? matchZone(analysis.track) : null), [analysis]);
   const zone = useMemo(
@@ -790,13 +793,14 @@ export function AppHome() {
               </div>
               <div>
                 <dt>{t["specimen.gain"]}</dt>
-                <dd>{sample.gain} m</dd>
+                <dd>{sample.gain === null ? t["elevation.unavailable"] : `${sample.gain} m`}</dd>
               </div>
               <div>
                 <dt>{t["specimen.onfoot"]}</dt>
                 <dd>{sample.minutes}</dd>
               </div>
             </dl>
+            {sample.gain !== null ? <p className="specimen-note">{t["elevation.sampleNote"]}</p> : null}
 
             <button
               type="button"
@@ -867,27 +871,39 @@ export function AppHome() {
                   <div className="card-cap">
                     <span className="label-large">{t["result.elevation"]}</span>
                     <span className="body-small">
-                      {fill(t["result.range"], { min: minEle, max: maxEle })}
+                      {hasElevation && minEle !== null && maxEle !== null
+                        ? fill(t["result.range"], { min: minEle, max: maxEle })
+                        : t["result.rangeUnavailable"]}
                     </span>
                   </div>
-                  <p className="body-small chart-intro">{t["result.elevationIntro"]}</p>
-                  <ProfileChart
-                    key={runId}
-                    points={profile}
-                    ariaLabel={fill(t["map.elevationAria"], { min: minEle, max: maxEle })}
-                    axisLabel={t["result.elevationAxis"]}
-                    startLabel={t["result.start"]}
-                    endLabel={t["result.end"]}
-                  />
-                  <p className="body-small chart-read">
-                    {fill(t["result.gainLine"], {
-                      min: minEle,
-                      max: maxEle,
-                      diff: Math.max(0, maxEle - minEle),
-                      gain: Math.round(analysis.stats.elevationGainM),
-                      km: analysis.stats.distanceKm.toFixed(1),
-                    })}
+                  <p className="body-small chart-intro">
+                    {hasElevation
+                      ? isSampleRoute
+                        ? t["result.elevationIntroSample"]
+                        : t["result.elevationIntro"]
+                      : t["result.elevationUnavailable"]}
                   </p>
+                  {hasElevation && gainM !== null && minEle !== null && maxEle !== null ? (
+                    <>
+                      <ProfileChart
+                        key={runId}
+                        points={profile}
+                        ariaLabel={fill(t["map.elevationAria"], { min: minEle, max: maxEle })}
+                        axisLabel={t["result.elevationAxis"]}
+                        startLabel={t["result.start"]}
+                        endLabel={t["result.end"]}
+                      />
+                      <p className="body-small chart-read">
+                        {fill(isSampleRoute ? t["result.gainLineSample"] : t["result.gainLine"], {
+                          min: minEle,
+                          max: maxEle,
+                          diff: Math.max(0, maxEle - minEle),
+                          gain: Math.round(gainM),
+                          km: analysis.stats.distanceKm.toFixed(1),
+                        })}
+                      </p>
+                    </>
+                  ) : null}
                 </div>
               </div>
 
@@ -900,10 +916,20 @@ export function AppHome() {
                 </div>
                 <div className="card card-filled stat">
                   <span className="label-medium">{t["stat.gain"]}</span>
-                  <span className="stat-value">
-                    {Math.round(analysis.stats.elevationGainM)} <small>m</small>
+                  {gainM !== null ? (
+                    <span className="stat-value">
+                      {Math.round(gainM)} <small>m</small>
+                    </span>
+                  ) : (
+                    <span className="stat-value stat-missing">{t["elevation.unavailable"]}</span>
+                  )}
+                  <span className="stat-hint">
+                    {gainM !== null
+                      ? isSampleRoute
+                        ? t["stat.gainHintSample"]
+                        : t["stat.gainHint"]
+                      : t["stat.gainHintUnavailable"]}
                   </span>
-                  <span className="stat-hint">{t["stat.gainHint"]}</span>
                 </div>
                 <div className="card card-filled stat">
                   <span className="label-medium">{t["stat.time"]}</span>

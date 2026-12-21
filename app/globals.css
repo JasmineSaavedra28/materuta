@@ -4604,6 +4604,19 @@ h2,
   font-weight: 500;
 }
 
+.stat-value.stat-missing {
+  font-size: clamp(1rem, 1.7vw, 1.45rem);
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.specimen-note {
+  margin: 8px 0 0;
+  color: var(--on-surface-variant);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
 .stat-hint {
   color: rgba(248, 250, 243, 0.52);
   font-size: 0.76rem;

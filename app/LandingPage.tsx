@@ -142,9 +142,10 @@ export default function LandingPage() {
             <div className="landing-map"><RouteMapLive track={sample.track} name={sampleName} interactive controls lang={lang} waterPoints={sample.waterReferences?.map((point) => ({ ...point, simulated: true }))} /></div>
             <dl className="landing-map-stats">
               <div><dt>{t["specimen.distance"]}</dt><dd>{sample.km.toFixed(1)} km</dd></div>
-              <div><dt>{t["specimen.gain"]}</dt><dd>{sample.gain} m</dd></div>
+              <div><dt>{t["specimen.gain"]}</dt><dd>{sample.gain === null ? t["elevation.unavailable"] : `${sample.gain} m`}</dd></div>
               <div><dt>{t["specimen.onfoot"]}</dt><dd>{sample.minutes}</dd></div>
             </dl>
+            {sample.gain !== null ? <p className="landing-route-note">{t["elevation.sampleNote"]}</p> : null}
           </div>
           {otherSamples.length > 0 && <p className="landing-route-note">{lang === "en" ? "Sample routes include" : "También podés explorar"} {otherSamples.map((item) => lang === "en" && item.titleEn ? item.titleEn : item.title).join(" · ")}.</p>}
         </section>

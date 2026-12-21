@@ -34,13 +34,15 @@ def read_points(point_tag):
         lon = float(el.get('lon'))
       except (TypeError, ValueError):
         continue
-      ele = 0.0
+      ele = None
       for child in el:
         if local(child.tag) == 'ele' and child.text:
           try:
-            ele = float(child.text)
+            value = float(child.text)
+            if math.isfinite(value):
+              ele = value
           except ValueError:
-            ele = 0.0
+            ele = None
       points.append((lat, lon, ele))
   return points
 
@@ -129,89 +131,96 @@ gpx_slug = ''.join(c if c.isalnum() else '-' for c in name.lower()).strip('-') o
 
 # Elevation profile, resampled along cumulative distance (80 samples) and
 # lightly smoothed so single-point GPS/terrain noise does not fake hills.
+# Only computed when every track point has a valid <ele>; missing elevations
+# are never turned into 0 m.
 start = pts[0]
 end = pts[-1]
 cum = [0.0]
 for i in range(1, len(pts)):
     cum.append(cum[-1] + haversine(pts[i - 1], pts[i]))
 total_d = cum[-1] or 1.0
-SAMPLES_N = 80
-raw_eles = []
-j = 0
-for k in range(SAMPLES_N):
-    target = total_d * k / (SAMPLES_N - 1)
-    while j < len(cum) - 2 and cum[j + 1] < target:
-        j += 1
-    seg = cum[j + 1] - cum[j]
-    frac = 0.0 if seg <= 0 else (target - cum[j]) / seg
-    frac = max(0.0, min(1.0, frac))
-    raw_eles.append(pts[j][2] + (pts[j + 1][2] - pts[j][2]) * frac)
+has_elevation = all(p[2] is not None for p in pts)
+profile = []
+profile_svg = ''
+gain = None
+if has_elevation:
+    SAMPLES_N = 80
+    raw_eles = []
+    j = 0
+    for k in range(SAMPLES_N):
+        target = total_d * k / (SAMPLES_N - 1)
+        while j < len(cum) - 2 and cum[j + 1] < target:
+            j += 1
+        seg = cum[j + 1] - cum[j]
+        frac = 0.0 if seg <= 0 else (target - cum[j]) / seg
+        frac = max(0.0, min(1.0, frac))
+        raw_eles.append(pts[j][2] + (pts[j + 1][2] - pts[j][2]) * frac)
 
-sm_eles = []
-for i in range(SAMPLES_N):
-    a = max(0, i - 1)
-    b = min(SAMPLES_N, i + 2)
-    sm_eles.append(sum(raw_eles[a:b]) / (b - a))
+    sm_eles = []
+    for i in range(SAMPLES_N):
+        a = max(0, i - 1)
+        b = min(SAMPLES_N, i + 2)
+        sm_eles.append(sum(raw_eles[a:b]) / (b - a))
 
-# Total climb counts sustained ups of at least 3 m (ignores micro noise).
-gain = 0.0
-low = sm_eles[0]
-high = sm_eles[0]
-for v in sm_eles[1:]:
-    if v < low:
-        low = v
-        high = v
-    elif v > high:
-        high = v
-        if high - low >= 3.0:
-            gain += high - low
+    # Total climb counts sustained ups of at least 3 m (ignores micro noise).
+    gain = 0.0
+    low = sm_eles[0]
+    high = sm_eles[0]
+    for v in sm_eles[1:]:
+        if v < low:
             low = v
             high = v
+        elif v > high:
+            high = v
+            if high - low >= 3.0:
+                gain += high - low
+                low = v
+                high = v
 
-min_e = min(sm_eles)
-max_e = max(sm_eles)
-profile = []
-for k in range(SAMPLES_N):
-    profile.append([round(k / (SAMPLES_N - 1), 4), round(sm_eles[k], 1)])
+    min_e = min(sm_eles)
+    max_e = max(sm_eles)
+    for k in range(SAMPLES_N):
+        profile.append([round(k / (SAMPLES_N - 1), 4), round(sm_eles[k], 1)])
 
-def nice_axis_top(v):
-    v = max(float(v), 10.0)
-    p = 10.0 ** math.floor(math.log10(v))
-    n = v / p
-    for step in (1.0, 1.2, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0):
-        if n <= step + 1e-9:
-            return step * p
-    return 10.0 * p
+    def nice_axis_top(v):
+        v = max(float(v), 10.0)
+        p = 10.0 ** math.floor(math.log10(v))
+        n = v / p
+        for step in (1.0, 1.2, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0):
+            if n <= step + 1e-9:
+                return step * p
+        return 10.0 * p
 
-# The vertical scale starts at sea level (0 m) so flat routes stay flat.
-axis_top = nice_axis_top(max_e)
-W, H = 620, 150
-coords = []
-n = len(sm_eles)
-for i, e in enumerate(sm_eles):
-    x = W * i / (n - 1)
-    y = H - 18 - (e / axis_top) * (H - 36)
-    coords.append(str(round(x, 1)) + ',' + str(round(y, 1)))
-KIT_AXIS = {
-    'es': ('Altura', 'a', 'Salida', 'Llegada'),
-    'en': ('Height', 'to', 'Start', 'Finish'),
-}
-axis_word, join_word, start_word, end_word = KIT_AXIS[lang]
-def round_m(v):
-    return int(math.floor(v + 0.5))
-profile_svg = ''.join([
-    '<svg viewBox="0 0 ', str(W), ' ', str(H), '" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">',
-    '<rect x="0" y="0" width="', str(W), '" height="', str(H), '" fill="#e9e5d8"/>',
-    '<line x1="0" y1="', str(H - 18), '" x2="', str(W), '" y2="', str(H - 18), '" stroke="#1c2a22" stroke-opacity="0.18"/>',
-    '<line x1="0" y1="18" x2="', str(W), '" y2="18" stroke="#1c2a22" stroke-opacity="0.10" stroke-dasharray="3 5"/>',
-    '<polygon fill="#17565e" fill-opacity="0.16" points="', ' '.join(coords), ' ', str(W), ',', str(H - 18), ' 0,', str(H - 18), '"/>',
-    '<polyline fill="none" stroke="#17565e" stroke-width="2.4" stroke-linejoin="round" points="', ' '.join(coords), '"/>',
-    '<text x="6" y="15" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">',
-    axis_word + ': ' + str(round_m(min(p[1] for p in profile))) + ' ' + join_word + ' ' + str(round_m(max(p[1] for p in profile))) + ' m</text>',
-    '<text x="6" y="145" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">', start_word, '</text>',
-    '<text x="614" y="145" text-anchor="end" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">', end_word, '</text>',
-    '</svg>',
-])
+    # The vertical scale starts at sea level (0 m) so flat routes stay flat.
+    axis_top = nice_axis_top(max_e)
+    W, H = 620, 150
+    coords = []
+    n = len(sm_eles)
+    for i, e in enumerate(sm_eles):
+        x = W * i / (n - 1)
+        y = H - 18 - (e / axis_top) * (H - 36)
+        coords.append(str(round(x, 1)) + ',' + str(round(y, 1)))
+    KIT_AXIS = {
+        'es': ('Altura', 'a', 'Salida', 'Llegada'),
+        'en': ('Height', 'to', 'Start', 'Finish'),
+    }
+    axis_word, join_word, start_word, end_word = KIT_AXIS[lang]
+    def round_m(v):
+        return int(math.floor(v + 0.5))
+    profile_svg = ''.join([
+        '<svg viewBox="0 0 ', str(W), ' ', str(H), '" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">',
+        '<rect x="0" y="0" width="', str(W), '" height="', str(H), '" fill="#e9e5d8"/>',
+        '<line x1="0" y1="', str(H - 18), '" x2="', str(W), '" y2="', str(H - 18), '" stroke="#1c2a22" stroke-opacity="0.18"/>',
+        '<line x1="0" y1="18" x2="', str(W), '" y2="18" stroke="#1c2a22" stroke-opacity="0.10" stroke-dasharray="3 5"/>',
+        '<polygon fill="#17565e" fill-opacity="0.16" points="', ' '.join(coords), ' ', str(W), ',', str(H - 18), ' 0,', str(H - 18), '"/>',
+        '<polyline fill="none" stroke="#17565e" stroke-width="2.4" stroke-linejoin="round" points="', ' '.join(coords), '"/>',
+        '<text x="6" y="15" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">',
+        axis_word + ': ' + str(round_m(min(p[1] for p in profile))) + ' ' + join_word + ' ' + str(round_m(max(p[1] for p in profile))) + ' m</text>',
+        '<text x="6" y="145" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">', start_word, '</text>',
+        '<text x="614" y="145" text-anchor="end" font-family="Georgia, serif" font-size="12" fill="#1c2a22" fill-opacity="0.62">', end_word, '</text>',
+        '</svg>',
+    ])
+
 
 # Normalized route for the mini map (north up, aspect preserved).
 lats = [p[0] for p in pts]
@@ -255,7 +264,7 @@ print(json.dumps({
     'transport': transport,
     'stats': {
         'distanceKm': round(distance, 2),
-        'elevationGainM': round(gain, 1),
+        'elevationGainM': round(gain, 1) if gain is not None else None,
         'walkingTime': walk,
         'co2AvoidedKg': round(co2, 2),
         'points': len(pts),
@@ -288,7 +297,7 @@ type AccessMode = (typeof ACCESS_MODES)[number];
 
 type Stats = {
   distanceKm: number;
-  elevationGainM: number;
+  elevationGainM: number | null;
   walkingTime: string;
   co2AvoidedKg: number;
   points: number;
@@ -360,11 +369,15 @@ type KitCopy = {
   distance: string;
   gain: string;
   gainHint: string;
+  gainUnavailable: string;
+  gainHintUnavailable: string;
   walk: string;
   co2: string;
   hRoute: string;
   hElevation: string;
   hElevationNote: string;
+  hElevationNoteSample: string;
+  hElevationUnavailable: string;
   hZone: string;
   hWater: string;
   hNearby: string;
@@ -408,12 +421,18 @@ const KIT: Record<Lang, KitCopy> = {
     distance: "Distancia",
     gain: "Subida acumulada",
     gainHint: "suma de repechos",
+    gainUnavailable: "No disponible",
+    gainHintUnavailable: "el GPX no trae alturas",
     walk: "Caminata estimada",
     co2: "CO₂ evitado vs. auto",
     hRoute: "El recorrido",
     hElevation: "Perfil de elevación",
     hElevationNote:
       "Altura: de {min} a {max} m ({diff} m de diferencia). La subida acumulada ({gain} m) suma cada repecho del camino; no es una subida seguida.",
+    hElevationNoteSample:
+      "Alturas estimadas con GLO-30 (30 m), no medidas en campo. De {min} a {max} m ({diff} m de diferencia). La subida acumulada ({gain} m) suma cada repecho del camino; no es una subida seguida.",
+    hElevationUnavailable:
+      "Este GPX no trae datos de elevación; no calculamos perfil ni subida acumulada.",
     hZone: "La zona",
     hWater: "Agua y referencias de recarga",
     hNearby: "Contexto cercano · Wikipedia",
@@ -459,12 +478,18 @@ const KIT: Record<Lang, KitCopy> = {
     distance: "Distance",
     gain: "Total climb",
     gainHint: "sum of every rise",
+    gainUnavailable: "Not available",
+    gainHintUnavailable: "no heights in the GPX",
     walk: "Estimated walk",
     co2: "CO₂ avoided vs. car",
     hRoute: "The route",
     hElevation: "Elevation profile",
     hElevationNote:
       "Height: {min} to {max} m ({diff} m difference). The {gain} m cumulative climb adds up every small rise along the way; it is not one continuous climb.",
+    hElevationNoteSample:
+      "Heights estimated with GLO-30 (30 m), not measured on the ground. {min} to {max} m ({diff} m difference). The {gain} m cumulative climb adds up every small rise along the way; it is not one continuous climb.",
+    hElevationUnavailable:
+      "This GPX has no elevation data; no profile or cumulative climb was calculated.",
     hZone: "The area",
     hWater: "Water and refill references",
     hNearby: "Nearby context · Wikipedia",
@@ -623,6 +648,7 @@ type KitData = {
   transport: string;
   modeLabel: string;
   stats: Stats;
+  elevationSource: "glo30" | "gpx" | "none";
   profileSvg: string;
   routeSvg: string;
   profile?: [number, number][];
@@ -643,15 +669,21 @@ function buildKit(d: KitData): string {
   const transport = escapeHtml(d.transport);
   const date = escapeHtml(d.date);
   const elevs = (d.profile ?? []).map((p) => p[1]);
-  const kMin = elevs.length ? Math.round(Math.min(...elevs)) : 0;
-  const kMax = elevs.length ? Math.round(Math.max(...elevs)) : 0;
+  const hasElevation = d.stats.elevationGainM !== null && elevs.length >= 2;
+  const kMin = hasElevation ? Math.round(Math.min(...elevs)) : null;
+  const kMax = hasElevation ? Math.round(Math.max(...elevs)) : null;
   const elevNote = escapeHtml(
-    fill(k.hElevationNote, {
-      min: kMin,
-      max: kMax,
-      diff: Math.max(0, kMax - kMin),
-      gain: Math.round(d.stats.elevationGainM),
-    })
+    hasElevation && kMin !== null && kMax !== null
+      ? fill(
+          d.elevationSource === "glo30" ? k.hElevationNoteSample : k.hElevationNote,
+          {
+            min: kMin,
+            max: kMax,
+            diff: Math.max(0, kMax - kMin),
+            gain: Math.round(d.stats.elevationGainM ?? 0),
+          }
+        )
+      : k.hElevationUnavailable
   );
   const waterBlock = d.waterPoints.length
     ? `<div class="panel water-points"><p class="fine">${escapeHtml(
@@ -739,7 +771,11 @@ function buildKit(d: KitData): string {
   <div class="content">
     <div class="stats">
       <div class="stat"><div class="label">${escapeHtml(k.distance)}</div><div class="value">${d.stats.distanceKm.toFixed(2)} <small>km</small></div></div>
-      <div class="stat"><div class="label">${escapeHtml(k.gain)}</div><div class="value">${Math.round(d.stats.elevationGainM)} <small>m</small></div><div class="hint">${escapeHtml(k.gainHint)}</div></div>
+      <div class="stat"><div class="label">${escapeHtml(k.gain)}</div>${
+        d.stats.elevationGainM !== null
+          ? `<div class="value">${Math.round(d.stats.elevationGainM)} <small>m</small></div><div class="hint">${escapeHtml(k.gainHint)}</div>`
+          : `<div class="value" style="font-size:16px">${escapeHtml(k.gainUnavailable)}</div><div class="hint">${escapeHtml(k.gainHintUnavailable)}</div>`
+      }</div>
       <div class="stat"><div class="label">${escapeHtml(k.walk)}</div><div class="value" style="font-size:19px">${escapeHtml(d.stats.walkingTime)}</div></div>
       <div class="stat"><div class="label">${escapeHtml(k.co2)}</div><div class="value">${d.stats.co2AvoidedKg.toFixed(2)} <small>kg</small></div></div>
     </div>
@@ -753,7 +789,7 @@ function buildKit(d: KitData): string {
     ${nearbyBlock}
 
     <h2>${escapeHtml(k.hElevation)}</h2>
-    <div class="panel">${d.profileSvg}<p class="fine">${elevNote}</p></div>
+    <div class="panel">${hasElevation && d.profileSvg ? `${d.profileSvg}<p class="fine">${elevNote}</p>` : `<p class="fine" style="margin-top:0">${elevNote}</p>`}</div>
 
     <h2>${escapeHtml(k.hZone)}</h2>
     ${zoneBlock(d.zone, d.lang)}
@@ -920,7 +956,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: message }, { status: 422 });
     }
 
-    if (!parsed.stats || !parsed.profileSvg || !parsed.routeSvg || !parsed.gpxB64) {
+    if (!parsed.stats || !parsed.routeSvg || !parsed.gpxB64) {
       throw new Error("respuesta incompleta del sandbox");
     }
 
@@ -957,13 +993,20 @@ export async function POST(request: Request) {
         simulated: point.simulated,
       }))
     ).catch(() => null)) ?? parsed.routeSvg;
+    const elevationSource: KitData["elevationSource"] =
+      parsed.stats.elevationGainM === null || (parsed.profile?.length ?? 0) < 2
+        ? "none"
+        : body.sampleSlug && sampleSlugs.has(body.sampleSlug)
+          ? "glo30"
+          : "gpx";
     const kitHtml = buildKit({
       lang,
       name: parsed.name ?? name,
       transport: parsed.transport || transport,
       modeLabel: parsed.modeLabel ?? resolvedMode,
       stats: parsed.stats,
-      profileSvg: parsed.profileSvg,
+      elevationSource,
+      profileSvg: parsed.profileSvg ?? "",
       routeSvg: routeMapSvg,
       profile: parsed.profile ?? [],
       qrSvg,
