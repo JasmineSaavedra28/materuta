@@ -17,6 +17,9 @@ const es = {
 
   "hero.line1": "Caminá más.",
   "hero.line2": "Dejá menos huella.",
+  "app.heading": "Elegí o subí tu recorrido",
+  "app.supporting":
+    "Explorá una ruta de muestra o cargá tu .gpx para ver distancia, subida, tiempo y CO₂ evitado.",
   "hero.supporting":
     "Tres recorridos reales de la zona, con el mapa y los números antes de salir. Elegí cómo llegás y mirá cuánto caminás y cuánto CO₂ evitás. Sin registro.",
   "hero.featureMap": "Mapas reales",
@@ -296,6 +299,9 @@ const en: Copy = {
 
   "hero.line1": "Walk more.",
   "hero.line2": "Leave less trace.",
+  "app.heading": "Choose or upload your route",
+  "app.supporting":
+    "Explore a sample route or upload your .gpx to see distance, climb, time and avoided CO₂.",
   "hero.supporting":
     "Three real walks in the area, with the map and the numbers before you go. Choose how you get there and see how far you walk and how much CO₂ you avoid. No sign-up.",
   "hero.featureMap": "Real maps",

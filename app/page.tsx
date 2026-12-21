@@ -565,11 +565,10 @@ export function AppHome() {
             {!hasActiveRoute ? (
               <>
                 <h1 className="display">
-                  {hasCustomRoute ? t["upload.readyTitle"] : t["hero.line1"]}
-                  {!hasCustomRoute ? <span className="display-second">{t["hero.line2"]}</span> : null}
+                  {hasCustomRoute ? t["upload.readyTitle"] : t["app.heading"]}
                 </h1>
                 <p className="supporting">
-                  {hasCustomRoute ? t["upload.readyText"] : t["hero.supporting"]}
+                  {hasCustomRoute ? t["upload.readyText"] : t["app.supporting"]}
                 </p>
               </>
             ) : null}
