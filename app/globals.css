@@ -5468,8 +5468,8 @@ h2,
   }
 }
 
-@media (max-width: 400px) {
-  .topbar-landing-link {
+@media (max-width: 360px) {
+  .topbar:has(.install-btn) .chip-mates {
     display: none;
   }
 }
