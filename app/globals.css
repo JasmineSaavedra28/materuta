@@ -49,6 +49,11 @@
   --sand: #f2e4b8;
   --sand-line: rgba(12, 38, 36, 0.2);
 
+  /* Paneles oscuros fijos y texto sobre sol: no se invierten con el tema. */
+  --panel: #0c2624;
+  --on-panel: #f8faf3;
+  --on-sun: #0c2624;
+
   --elev1: 0 1px 0 rgba(12, 38, 36, 0.12);
   --elev2: 0 12px 32px rgba(7, 28, 26, 0.2);
 
@@ -3959,12 +3964,12 @@ h2,
 .chip-mates {
   height: 38px;
   padding: 0 12px 0 10px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--on-sun);
   border-radius: 12px;
   background: var(--sun);
-  color: var(--ink);
+  color: var(--on-sun);
   font-weight: 700;
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 2px 2px 0 var(--on-sun);
 }
 
 .segmented {
@@ -4759,14 +4764,14 @@ h2,
     background:
       radial-gradient(260px 260px at 0% 100%, rgba(246, 196, 69, 0.16), transparent 70%),
       linear-gradient(180deg, #0c2624 0%, #081e1c 100%);
-    color: var(--paper);
+    color: var(--on-panel);
     box-shadow: 2px 0 20px rgba(7, 28, 26, 0.18);
   }
 
   .sidenav-brand {
     gap: 12px;
     padding: 6px 8px;
-    color: var(--paper);
+    color: var(--on-panel);
     font-family: var(--font-display);
     font-size: 1.5rem;
     font-weight: 700;
@@ -4782,7 +4787,7 @@ h2,
     height: 40px;
     border-radius: 50%;
     background: var(--sun);
-    color: var(--ink);
+    color: var(--on-sun);
     font-size: 1.22rem;
     box-shadow: 0 0 0 3px rgba(246, 196, 69, 0.2);
   }
@@ -4806,12 +4811,12 @@ h2,
   .sidenav-item:hover,
   .sidenav-toggle:hover {
     background: rgba(248, 250, 243, 0.08);
-    color: var(--paper);
+    color: var(--on-panel);
   }
 
   .sidenav-item[aria-current="page"] {
     background: var(--sun);
-    color: var(--ink);
+    color: var(--on-sun);
     font-weight: 700;
   }
 
@@ -4826,8 +4831,8 @@ h2,
 
 /* Barra inferior: solo en pantallas chicas */
 .bottom-nav {
-  border: 1.5px solid var(--ink);
-  background: var(--ink);
+  border: 1.5px solid var(--panel);
+  background: var(--panel);
   box-shadow: 0 -10px 30px rgba(6, 24, 22, 0.26);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -4841,12 +4846,12 @@ h2,
 
 .bottom-nav-item:hover {
   background: rgba(248, 250, 243, 0.09);
-  color: var(--paper);
+  color: var(--on-panel);
 }
 
 .bottom-nav-item[aria-current="page"] {
   background: var(--sun);
-  color: var(--ink);
+  color: var(--on-sun);
 }
 
 /* Páginas propias */
@@ -5257,14 +5262,24 @@ h2,
 @media (max-width: 720px) {
   .topbar {
     height: calc(58px + env(safe-area-inset-top));
-    background: color-mix(in srgb, var(--ink) 95%, transparent);
+    gap: 6px;
+    background: color-mix(in srgb, var(--panel) 95%, transparent);
     border-bottom: 1px solid rgba(248, 250, 243, 0.14);
-    color: var(--paper);
+    color: var(--on-panel);
   }
 
   .brand {
-    color: var(--paper);
-    font-size: 1.52rem;
+    min-width: 0;
+    color: var(--on-panel);
+    font-size: 1.32rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar-end {
+    flex: 0 0 auto;
+    gap: 4px;
   }
 
   .segmented-lang {
@@ -5273,17 +5288,23 @@ h2,
   }
 
   .topbar-landing-link {
-    width: 36px;
-    min-height: 36px;
+    width: 34px;
+    min-height: 34px;
     justify-content: center;
     padding: 0;
     border-color: rgba(248, 250, 243, 0.34);
-    color: var(--paper);
+    color: var(--on-panel);
     font-size: 1rem;
   }
 
   .topbar-landing-label {
     display: none;
+  }
+
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
+    font-size: 1.05rem;
   }
 
   :root[data-theme="dark"] .topbar {
@@ -5303,8 +5324,12 @@ h2,
   }
 
   .segmented-lang .segment {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0 6px;
     border-left-color: rgba(248, 250, 243, 0.16);
     color: rgba(248, 250, 243, 0.84);
+    font-size: 0.75rem;
   }
 
   .segmented-lang .segment:hover {
@@ -5313,19 +5338,25 @@ h2,
 
   .segmented-lang .segment[aria-pressed="true"] {
     background: var(--sun);
-    color: var(--ink);
+    color: var(--on-sun);
   }
 
   .install-btn {
+    min-height: 36px;
     border-color: var(--sun);
     background: var(--sun);
-    color: var(--ink);
+    color: var(--on-sun);
     box-shadow: none;
   }
 
   .chip-mates {
-    border-color: var(--ink);
+    height: 34px;
+    padding: 0 8px;
+    gap: 4px;
+    border-color: var(--on-sun);
     background: var(--sun);
+    color: var(--on-sun);
+    font-size: 0.82rem;
     box-shadow: none;
   }
 
@@ -5397,7 +5428,11 @@ h2,
     border-radius: 20px 20px 0 0;
     height: calc(66px + env(safe-area-inset-bottom));
     padding: 6px 8px env(safe-area-inset-bottom);
-    background: var(--ink);
+    background: var(--panel);
+  }
+
+  :root[data-theme="dark"] .bottom-nav {
+    background: #101b17;
   }
 
   .file-card,
@@ -5433,9 +5468,25 @@ h2,
   }
 }
 
+@media (max-width: 400px) {
+  .topbar-landing-link {
+    display: none;
+  }
+}
+
 @media (max-width: 360px) {
   .brand {
-    font-size: 1.28rem;
+    font-size: 1.12rem;
+  }
+
+  .segmented-lang .segment {
+    min-width: 33px;
+    padding: 0 4px;
+  }
+
+  .theme-toggle {
+    width: 34px;
+    height: 34px;
   }
 
   .display {
