@@ -2055,6 +2055,40 @@ b {
   font-weight: 600;
 }
 
+.nearby-wiki {
+  margin: 18px 0 28px;
+  padding: 16px 18px;
+  border-left: 4px solid var(--primary);
+  background: var(--surface-container-low);
+}
+
+.nearby-wiki-heading h3,
+.nearby-wiki h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.nearby-wiki-heading p,
+.nearby-wiki-extract {
+  margin: 5px 0 0;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.nearby-wiki h4 {
+  margin-top: 12px;
+}
+
+.nearby-wiki a {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--primary);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 /* ---------- Ficha de zona ---------- */
 .zone-sheet {
   display: grid;
@@ -3208,8 +3242,8 @@ b {
 .water-map-legend {
   position: absolute;
   z-index: 2;
-  right: 10px;
-  bottom: 10px;
+  top: 10px;
+  left: 10px;
   max-width: calc(100% - 20px);
   padding: 5px 8px;
   border: 1px solid rgba(24, 35, 30, 0.2);

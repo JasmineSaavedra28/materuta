@@ -304,6 +304,13 @@ type WaterPoint = {
   simulated?: boolean;
 };
 
+type NearbyWiki = {
+  title: string;
+  extract: string;
+  url: string;
+  distanceKm: number;
+};
+
 function distanceKm(a: [number, number], b: [number, number]): number {
   const radius = 6371.0088;
   const radians = Math.PI / 180;
@@ -360,6 +367,9 @@ type KitCopy = {
   hElevationNote: string;
   hZone: string;
   hWater: string;
+  hNearby: string;
+  nearbyDistance: string;
+  nearbySource: string;
   waterSimulated: string;
   waterGpx: string;
   waterNone: string;
@@ -406,6 +416,9 @@ const KIT: Record<Lang, KitCopy> = {
       "Altura: de {min} a {max} m ({diff} m de diferencia). La subida acumulada ({gain} m) suma cada repecho del camino; no es una subida seguida.",
     hZone: "La zona",
     hWater: "Agua y referencias de recarga",
+    hNearby: "Contexto cercano · Wikipedia",
+    nearbyDistance: "A {km} km del centro aproximado del recorrido. Referencia general, no guía de seguridad.",
+    nearbySource: "Leer en Wikipedia",
     waterSimulated: "Referencia simulada; no confirma que haya agua disponible. Verificá antes de salir.",
     waterGpx: "Puntos incluidos en el GPX; verificá que sigan disponibles antes de salir.",
     waterNone: "Este GPX no incluye waypoints de agua.",
@@ -454,6 +467,9 @@ const KIT: Record<Lang, KitCopy> = {
       "Height: {min} to {max} m ({diff} m difference). The {gain} m cumulative climb adds up every small rise along the way; it is not one continuous climb.",
     hZone: "The area",
     hWater: "Water and refill references",
+    hNearby: "Nearby context · Wikipedia",
+    nearbyDistance: "{km} km from the approximate route center. General reference, not safety guidance.",
+    nearbySource: "Read on Wikipedia",
     waterSimulated: "Simulated reference; water availability is not confirmed. Check before setting out.",
     waterGpx: "Points included in the GPX; verify they are still available before setting out.",
     waterNone: "This GPX does not include water waypoints.",
@@ -498,6 +514,56 @@ function numbersHtml(lang: Lang): string {
         )}</span></div>`
     )
     .join("")}</div>`;
+}
+
+async function findNearbyWiki(track: [number, number][], lang: Lang): Promise<NearbyWiki | null> {
+  if (!track.length) return null;
+  const center = track.reduce<[number, number]>(
+    (sum, point) => [sum[0] + point[0] / track.length, sum[1] + point[1] / track.length],
+    [0, 0]
+  );
+  const host = lang === "en" ? "en.wikipedia.org" : "es.wikipedia.org";
+  const search = new URL(`https://${host}/w/api.php`);
+  search.search = new URLSearchParams({
+    action: "query",
+    list: "geosearch",
+    gscoord: `${center[0]}|${center[1]}`,
+    gsradius: "10000",
+    gslimit: "1",
+    format: "json",
+  }).toString();
+
+  try {
+    const searchResponse = await fetch(search, { signal: AbortSignal.timeout(5000) });
+    if (!searchResponse.ok) return null;
+    const searchData = (await searchResponse.json()) as {
+      query?: { geosearch?: { title?: string; dist?: number }[] };
+    };
+    const nearest = searchData.query?.geosearch?.[0];
+    if (!nearest?.title) return null;
+
+    const title = nearest.title.replaceAll(" ", "_");
+    const summaryResponse = await fetch(
+      `https://${host}/api/rest_v1/page/summary/${encodeURIComponent(title)}`,
+      { signal: AbortSignal.timeout(5000) }
+    );
+    if (!summaryResponse.ok) return null;
+    const summary = (await summaryResponse.json()) as {
+      title?: string;
+      extract?: string;
+      content_urls?: { desktop?: { page?: string } };
+    };
+    if (!summary.extract) return null;
+
+    return {
+      title: summary.title ?? nearest.title,
+      extract: summary.extract.slice(0, 700),
+      url: summary.content_urls?.desktop?.page ?? `https://${host}/wiki/${encodeURIComponent(title)}`,
+      distanceKm: Number(((nearest.dist ?? 0) / 1000).toFixed(1)),
+    };
+  } catch {
+    return null;
+  }
 }
 
 /** Bloque de "La zona" que viaja adentro del kit offline. `zone` ya viene traducida. */
@@ -568,6 +634,7 @@ type KitData = {
   date: string;
   zone: Zone | null;
   waterPoints: WaterPoint[];
+  nearbyWiki: NearbyWiki | null;
 };
 
 function buildKit(d: KitData): string {
@@ -600,6 +667,15 @@ function buildKit(d: KitData): string {
         )
         .join("")}</ol></div>`
     : `<div class="panel water-points"><p class="fine">${escapeHtml(k.waterNone)}</p></div>`;
+  const nearbyBlock = d.nearbyWiki
+    ? `<h2>${escapeHtml(k.hNearby)}</h2><div class="panel nearby-wiki"><b>${escapeHtml(
+        d.nearbyWiki.title
+      )}</b><p>${escapeHtml(d.nearbyWiki.extract)}</p><p class="fine">${escapeHtml(
+        fill(k.nearbyDistance, { km: d.nearbyWiki.distanceKm.toFixed(1) })
+      )}</p><a href="${escapeHtml(d.nearbyWiki.url)}" target="_blank" rel="noreferrer">${escapeHtml(
+        k.nearbySource
+      )}</a></div>`
+    : "";
   return `<!doctype html>
 <html lang="${d.lang}">
 <head>
@@ -673,6 +749,8 @@ function buildKit(d: KitData): string {
 
     <h2>${escapeHtml(k.hWater)}</h2>
     ${waterBlock}
+
+    ${nearbyBlock}
 
     <h2>${escapeHtml(k.hElevation)}</h2>
     <div class="panel">${d.profileSvg}<p class="fine">${elevNote}</p></div>
@@ -789,6 +867,7 @@ export async function POST(request: Request) {
 
     const rawZone = matchZone(track);
     const zone = rawZone ? localizeZone(rawZone, lang) : null;
+    const nearbyWiki = rawZone ? null : await findNearbyWiki(track, lang);
 
     const qrSvg = await QRCode.toString(mapUrl, {
       type: "svg",
@@ -895,6 +974,7 @@ export async function POST(request: Request) {
       date: parsed.date ?? new Date().toISOString().slice(0, 10),
       zone,
       waterPoints,
+      nearbyWiki,
     });
 
     return NextResponse.json({
@@ -909,6 +989,7 @@ export async function POST(request: Request) {
       mapUrl,
       qrSvg,
       waterPoints,
+      nearbyWiki,
     });
   } catch (error) {
     console.error("analyze-gpx failed:", error);

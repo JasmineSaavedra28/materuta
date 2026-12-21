@@ -28,6 +28,7 @@ import {
   writeStoredRoute,
   type Analysis,
   type Mode,
+  type NearbyWiki,
   type NoticeKey,
   type Point,
   type Sample,
@@ -369,6 +370,7 @@ export function AppHome() {
           mapUrl?: string;
           qrSvg?: string;
           waterPoints?: WaterPoint[];
+          nearbyWiki?: NearbyWiki | null;
         } = await res.json();
 
         if (seq !== seqRef.current) return;
@@ -397,6 +399,7 @@ export function AppHome() {
           profile: data.profile ?? [],
           track: data.track ?? [],
           waterPoints: data.waterPoints ?? [],
+          nearbyWiki: data.nearbyWiki ?? null,
           gpx: source.gpx,
           qrSvg: data.qrSvg ?? "",
           sampleSlug: source.sampleSlug ?? null,
@@ -958,6 +961,24 @@ export function AppHome() {
               </section>
 
               <ZoneSection zone={zone} numbers={numbers} lang={lang} onSelect={setPlaceId} />
+
+              {!zone && analysis.nearbyWiki ? (
+                <section className="nearby-wiki reveal" aria-labelledby="nearby-wiki-title">
+                  <div className="nearby-wiki-heading">
+                    <h3 id="nearby-wiki-title">{t["result.nearbyTitle"]}</h3>
+                    <p>
+                      {fill(t["result.nearbyDistance"], {
+                        km: analysis.nearbyWiki.distanceKm.toFixed(1),
+                      })}
+                    </p>
+                  </div>
+                  <h4>{analysis.nearbyWiki.title}</h4>
+                  <p className="nearby-wiki-extract">{analysis.nearbyWiki.extract}</p>
+                  <a href={analysis.nearbyWiki.url} target="_blank" rel="noreferrer">
+                    {t["result.nearbySource"]}
+                  </a>
+                </section>
+              ) : null}
 
               {openPlace && zone ? (
                 <PlaceSheet

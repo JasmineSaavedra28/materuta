@@ -179,7 +179,11 @@ export default function RouteMapLive({
           const icon = document.createElement("span");
           icon.textContent = "💧";
           element.append(icon);
-          return new maplibre.Marker({ element, anchor: "bottom" })
+          return new maplibre.Marker({
+            element,
+            anchor: "bottom",
+            offset: point.simulated ? [24, -16] : [0, 0],
+          })
             .setLngLat([point.lon, point.lat])
             .addTo(map!);
         });

@@ -49,6 +49,13 @@ export type WaterPoint = {
   simulated?: boolean;
 };
 
+export type NearbyWiki = {
+  title: string;
+  extract: string;
+  url: string;
+  distanceKm: number;
+};
+
 export type Analysis = {
   name: string;
   transport: string;
@@ -60,6 +67,7 @@ export type Analysis = {
   profile: Point[];
   track: Point[];
   waterPoints: WaterPoint[];
+  nearbyWiki: NearbyWiki | null;
   gpx: string;
   qrSvg: string;
   sampleSlug?: string | null;
@@ -290,6 +298,14 @@ function parseStoredRoute(raw: string): Analysis | null {
               typeof point.distanceFromRouteKm === "number"
           )
         : [],
+      nearbyWiki:
+        data.nearbyWiki &&
+        typeof data.nearbyWiki.title === "string" &&
+        typeof data.nearbyWiki.extract === "string" &&
+        typeof data.nearbyWiki.url === "string" &&
+        typeof data.nearbyWiki.distanceKm === "number"
+          ? data.nearbyWiki
+          : null,
       gpx: data.gpx,
       qrSvg: typeof data.qrSvg === "string" ? data.qrSvg : "",
       sampleSlug: typeof data.sampleSlug === "string" ? data.sampleSlug : null,

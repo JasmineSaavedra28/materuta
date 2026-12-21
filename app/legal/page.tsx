@@ -47,7 +47,7 @@ const LEGAL_COPY: Record<Lang, { title: string; intro: string; updated: string; 
       {
         title: "Mapas, navegación y fichas de lugares",
         paragraphs: [
-          "El mapa interactivo se dibuja con MapLibre y usa teselas vectoriales de OpenFreeMap, basadas en datos de OpenMapTiles y OpenStreetMap. El kit offline descarga por separado teselas raster de OpenStreetMap. Al abrir una ficha de lugar se consulta Wikimedia Commons y Wikipedia. Si elegís abrir la navegación, MateRuta abre Google Maps con un punto del recorrido. Esos servicios reciben las solicitudes necesarias para responder; sus propias políticas rigen el tratamiento de los datos técnicos de conexión.",
+          "El mapa interactivo se dibuja con MapLibre y usa teselas vectoriales de OpenFreeMap, basadas en datos de OpenMapTiles y OpenStreetMap. El kit offline descarga por separado teselas raster de OpenStreetMap. Al abrir una ficha de lugar se consulta Wikimedia Commons y Wikipedia. Si un GPX queda fuera de las zonas con ficha local, MateRuta envía a Wikipedia el centro aproximado de la ruta para buscar un artículo cercano. Si elegís abrir la navegación, MateRuta abre Google Maps con un punto del recorrido. Esos servicios reciben las solicitudes necesarias para responder; sus propias políticas rigen el tratamiento de los datos técnicos de conexión.",
           "OpenFreeMap usa Cloudflare como CDN. La atribución y licencia de los datos cartográficos de OpenStreetMap se describen en sus sitios oficiales.",
         ],
         items: [
@@ -127,7 +127,7 @@ const LEGAL_COPY: Record<Lang, { title: string; intro: string; updated: string; 
       {
         title: "Maps, navigation, and place details",
         paragraphs: [
-          "The interactive map is rendered with MapLibre and uses OpenFreeMap vector tiles, based on OpenMapTiles and OpenStreetMap data. The offline kit separately downloads OpenStreetMap raster tiles. Opening a place detail queries Wikimedia Commons and Wikipedia. If you choose to open navigation, MateRuta opens Google Maps with a point from the route. Those services receive the requests needed to respond; their own policies govern technical connection data.",
+          "The interactive map is rendered with MapLibre and uses OpenFreeMap vector tiles, based on OpenMapTiles and OpenStreetMap data. The offline kit separately downloads OpenStreetMap raster tiles. Opening a place detail queries Wikimedia Commons and Wikipedia. If a GPX is outside the areas with a local guide, MateRuta sends Wikipedia the route's approximate center to search for a nearby article. If you choose to open navigation, MateRuta opens Google Maps with a point from the route. Those services receive the requests needed to respond; their own policies govern technical connection data.",
           "OpenFreeMap uses Cloudflare as a CDN. Official sites describe OpenFreeMap's terms and privacy practices, and OpenStreetMap's attribution and data license.",
         ],
         items: [
