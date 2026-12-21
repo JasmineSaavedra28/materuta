@@ -10,6 +10,8 @@ const MAPLIBRE_WORKER_URL = new URL(
   "../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs",
   import.meta.url
 ).toString();
+const EMPTY_PLACES: MapPlace[] = [];
+const EMPTY_WATER_POINTS: MapWaterPoint[] = [];
 
 export type MapPlace = {
   id: string;
@@ -18,12 +20,20 @@ export type MapPlace = {
   lon: number;
 };
 
+type MapWaterPoint = {
+  name: string;
+  lat: number;
+  lon: number;
+  simulated?: boolean;
+};
+
 export default function RouteMapLive({
   track,
   name,
   interactive = true,
   controls = true,
-  places = [],
+  places = EMPTY_PLACES,
+  waterPoints = EMPTY_WATER_POINTS,
   onSelect,
   lang = "es",
 }: {
@@ -32,6 +42,7 @@ export default function RouteMapLive({
   interactive?: boolean;
   controls?: boolean;
   places?: MapPlace[];
+  waterPoints?: MapWaterPoint[];
   onSelect?: (id: string) => void;
   lang?: Lang;
 }) {
@@ -46,6 +57,7 @@ export default function RouteMapLive({
     if (track.length < 2) return;
 
     let map: import("maplibre-gl").Map | null = null;
+    let markers: import("maplibre-gl").Marker[] = [];
     let cancelled = false;
 
     void (async () => {
@@ -98,7 +110,6 @@ export default function RouteMapLive({
         properties: { id: place.id, name: place.name },
         geometry: { type: "Point" as const, coordinates: [place.lon, place.lat] as [number, number] },
       }));
-
       map.on("load", () => {
         if (cancelled || !map) return;
 
@@ -159,24 +170,50 @@ export default function RouteMapLive({
           });
         }
 
+        markers = waterPoints.map((point) => {
+          const element = document.createElement("span");
+          element.className = `water-map-marker${point.simulated ? " is-simulated" : ""}`;
+          element.setAttribute("role", "img");
+          element.setAttribute("aria-label", point.name);
+          element.title = point.name;
+          const icon = document.createElement("span");
+          icon.textContent = "💧";
+          element.append(icon);
+          return new maplibre.Marker({ element, anchor: "bottom" })
+            .setLngLat([point.lon, point.lat])
+            .addTo(map!);
+        });
+
         const bounds = new maplibre.LngLatBounds();
         for (const point of line) bounds.extend(point);
+        for (const point of waterPoints) bounds.extend([point.lon, point.lat]);
         map.fitBounds(bounds, { padding: 28, maxZoom: 15 });
       });
     })();
 
     return () => {
       cancelled = true;
+      markers.forEach((marker) => marker.remove());
       map?.remove();
     };
-  }, [track, interactive, controls, places]);
+  }, [track, interactive, controls, places, waterPoints]);
+
+  const mapCopy = copy(lang);
+  const waterLegend = waterPoints.length
+    ? waterPoints.some((point) => point.simulated)
+      ? mapCopy["result.waterSimulatedTag"]
+      : mapCopy["result.waterGpxTag"]
+    : null;
 
   return (
-    <div
-      ref={boxRef}
-      className="live-map"
-      role="region"
-      aria-label={fill(copy(lang)["map.aria"], { name })}
-    />
+    <div className="live-map-wrap">
+      <div
+        ref={boxRef}
+        className="live-map"
+        role="region"
+        aria-label={fill(mapCopy["map.aria"], { name })}
+      />
+      {waterLegend ? <span className="water-map-legend">{waterLegend}</span> : null}
+    </div>
   );
 }

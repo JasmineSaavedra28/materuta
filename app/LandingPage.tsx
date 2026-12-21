@@ -3,10 +3,10 @@
 import Image from "next/image";
 import { useState } from "react";
 import RouteMapLive from "./RouteMapLive";
-import { ReloadLink } from "./AppChrome";
+import { ReloadLink, ThemeToggle } from "./AppChrome";
 import { TRANSIT_CORRIDORS, TRANSIT_LINES } from "./site-content";
 import { SAMPLES, useLang, writeLang } from "./client-state";
-import { copy, type Lang } from "./i18n";
+import { copy } from "./i18n";
 
 export default function LandingPage() {
   const lang = useLang();
@@ -89,6 +89,7 @@ export default function LandingPage() {
             <button type="button" aria-pressed={lang === "es"} onClick={() => writeLang("es")}>ES</button>
             <button type="button" aria-pressed={lang === "en"} onClick={() => writeLang("en")}>EN</button>
           </div>
+          <ThemeToggle />
           <ReloadLink className="landing-nav-link" href="/app">{c.openApp}</ReloadLink>
         </nav>
       </header>
@@ -138,7 +139,7 @@ export default function LandingPage() {
                 </select>
               </label>
             </div>
-            <div className="landing-map"><RouteMapLive track={sample.track} name={sampleName} interactive controls lang={lang} /></div>
+            <div className="landing-map"><RouteMapLive track={sample.track} name={sampleName} interactive controls lang={lang} waterPoints={sample.waterReferences?.map((point) => ({ ...point, simulated: true }))} /></div>
             <dl className="landing-map-stats">
               <div><dt>{t["specimen.distance"]}</dt><dd>{sample.km.toFixed(1)} km</dd></div>
               <div><dt>{t["specimen.gain"]}</dt><dd>{sample.gain} m</dd></div>

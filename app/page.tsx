@@ -33,6 +33,7 @@ import {
   type Sample,
   type Source,
   type Stats,
+  type WaterPoint,
 } from "./client-state";
 import {
   consumePrintRequest,
@@ -236,6 +237,7 @@ export function AppHome() {
   const sample = SAMPLES.find((item) => item.slug === sampleSlug) ?? SAMPLES[0];
   const hasCustomRoute = Boolean(analysis && !analysis.sampleSlug);
   const hasActiveRoute = Boolean(analysis);
+  const waterPoints = analysis?.waterPoints ?? [];
   const zoneEntries = useMemo(
     () =>
       ZONES.map((base) => {
@@ -352,6 +354,7 @@ export function AppHome() {
             transport,
             mode: accessMode,
             lang: runLang,
+            sampleSlug: source.sampleSlug,
           }),
         });
         const data: {
@@ -365,6 +368,7 @@ export function AppHome() {
           mode?: Mode;
           mapUrl?: string;
           qrSvg?: string;
+          waterPoints?: WaterPoint[];
         } = await res.json();
 
         if (seq !== seqRef.current) return;
@@ -392,6 +396,7 @@ export function AppHome() {
           kitHtml: data.kitHtml,
           profile: data.profile ?? [],
           track: data.track ?? [],
+          waterPoints: data.waterPoints ?? [],
           gpx: source.gpx,
           qrSvg: data.qrSvg ?? "",
           sampleSlug: source.sampleSlug ?? null,
@@ -771,6 +776,7 @@ export function AppHome() {
                 interactive
                 controls
                 lang={lang}
+                waterPoints={sample.waterReferences?.map((point) => ({ ...point, simulated: true }))}
               />
             </div>
 
@@ -848,6 +854,7 @@ export function AppHome() {
                     track={analysis.track}
                     name={analysis.name}
                     places={places}
+                    waterPoints={waterPoints}
                     onSelect={setPlaceId}
                     lang={lang}
                   />
@@ -907,6 +914,49 @@ export function AppHome() {
                 </div>
               </div>
 
+              <section className="result-kit reveal" aria-labelledby="result-kit-title">
+                <div>
+                  <h3 id="result-kit-title">{t["result.kitTitle"]}</h3>
+                  <p>{t["files.kitNote"]}</p>
+                </div>
+                <button type="button" className="btn btn-filled" onClick={downloadKit}>
+                  {t["action.kit"]}
+                </button>
+              </section>
+
+              <section className="water-points reveal" aria-labelledby="water-points-title">
+                <div className="water-points-head">
+                  <h3 id="water-points-title">{t["result.waterTitle"]}</h3>
+                  <p>
+                    {waterPoints.some((point) => point.simulated)
+                      ? t["result.waterSimulated"]
+                      : waterPoints.length
+                        ? t["result.waterGpx"]
+                        : t["result.waterNone"]}
+                  </p>
+                </div>
+                {waterPoints.length ? (
+                  <ol>
+                    {waterPoints.map((point, index) => (
+                      <li key={`${point.name}-${point.routeKm}`}>
+                        <span className="water-point-name">{point.name}</span>
+                        <span className="water-point-distance">
+                          {fill(t["result.waterAt"], { km: point.routeKm.toFixed(2) })}
+                          {index
+                            ? ` · ${fill(t["result.waterFromPrevious"], {
+                                km: point.fromPreviousKm.toFixed(2),
+                              })}`
+                            : ` · ${t["result.waterFromStart"]}`}
+                        </span>
+                        {point.simulated ? (
+                          <span className="water-point-tag">{t["result.waterSimulatedTag"]}</span>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
+              </section>
+
               <ZoneSection zone={zone} numbers={numbers} lang={lang} onSelect={setPlaceId} />
 
               {openPlace && zone ? (
@@ -922,9 +972,6 @@ export function AppHome() {
               <div className="result-actions">
                 <button type="button" className="btn btn-filled" onClick={printKit}>
                   {t["action.pdf"]}
-                </button>
-                <button type="button" className="btn btn-tonal" onClick={downloadKit}>
-                  {t["action.kit"]}
                 </button>
                 <button type="button" className="btn btn-text" onClick={downloadGpx}>
                   {t["action.gpx"]}

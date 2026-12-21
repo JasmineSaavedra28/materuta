@@ -17,6 +17,7 @@ export type Sample = {
   gain: number;
   minutes: string;
   track: Point[];
+  waterReferences?: { name: string; lat: number; lon: number }[];
 };
 
 export const SAMPLES = sampleData as Sample[];
@@ -38,6 +39,16 @@ export type Stats = {
   points: number;
 };
 
+export type WaterPoint = {
+  name: string;
+  lat: number;
+  lon: number;
+  routeKm: number;
+  distanceFromRouteKm: number;
+  fromPreviousKm: number;
+  simulated?: boolean;
+};
+
 export type Analysis = {
   name: string;
   transport: string;
@@ -48,6 +59,7 @@ export type Analysis = {
   kitHtml: string;
   profile: Point[];
   track: Point[];
+  waterPoints: WaterPoint[];
   gpx: string;
   qrSvg: string;
   sampleSlug?: string | null;
@@ -103,6 +115,44 @@ export function useMates(): number {
 }
 
 const LANG_EVENT = "materuta:lang";
+const THEME_KEY = "materuta_theme";
+const THEME_EVENT = "materuta:theme";
+
+export type Theme = "light" | "dark";
+
+function readTheme(): Theme {
+  try {
+    return window.localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function subscribeTheme(onChange: () => void): () => void {
+  window.addEventListener(THEME_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(THEME_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+export function writeTheme(next: Theme): void {
+  try {
+    window.localStorage.setItem(THEME_KEY, next);
+  } catch {
+    /* almacenamiento no disponible */
+  }
+  window.dispatchEvent(new Event(THEME_EVENT));
+}
+
+export function useTheme(): Theme {
+  const theme = useSyncExternalStore(subscribeTheme, readTheme, (): Theme => "light");
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  return theme;
+}
 
 export function readLang(): Lang {
   try {
@@ -228,6 +278,18 @@ function parseStoredRoute(raw: string): Analysis | null {
       kitHtml: data.kitHtml,
       profile: data.profile as Point[],
       track: data.track as Point[],
+      waterPoints: Array.isArray(data.waterPoints)
+        ? data.waterPoints.filter(
+            (point): point is WaterPoint =>
+              Boolean(point) &&
+              typeof point === "object" &&
+              typeof point.name === "string" &&
+              typeof point.lat === "number" &&
+              typeof point.lon === "number" &&
+              typeof point.routeKm === "number" &&
+              typeof point.distanceFromRouteKm === "number"
+          )
+        : [],
       gpx: data.gpx,
       qrSvg: typeof data.qrSvg === "string" ? data.qrSvg : "",
       sampleSlug: typeof data.sampleSlug === "string" ? data.sampleSlug : null,

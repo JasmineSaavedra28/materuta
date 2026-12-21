@@ -9,6 +9,10 @@
     "km": 4.86,
     "gain": 31,
     "minutes": "1 h 05 min",
+    "waterReferences": [
+      { "name": "Museo José Hernández", "lat": -37.9324, "lon": -57.7255 },
+      { "name": "Reducción y capilla Nuestra Señora del Pilar", "lat": -37.93911, "lon": -57.72009 }
+    ],
     "track": [
       [
         -37.93591,
@@ -414,6 +418,9 @@
     "km": 2.13,
     "gain": 0,
     "minutes": "28 min",
+    "waterReferences": [
+      { "name": "Playa del balneario", "lat": -37.7448, "lon": -57.4168 }
+    ],
     "track": [
       [
         -37.74597,

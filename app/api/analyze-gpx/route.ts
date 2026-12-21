@@ -64,6 +64,37 @@ def haversine(a, b):
     return 2 * R * math.asin(math.sqrt(h))
 
 distance = sum(haversine(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+cum = [0.0]
+for i in range(1, len(pts)):
+    cum.append(cum[-1] + haversine(pts[i - 1], pts[i]))
+
+water_words = ('agua', 'water', 'drinking', 'fountain', 'fuente', 'potable', 'refill', 'hydration', 'hidrat')
+water_points = []
+for el in root.iter():
+  if local(el.tag) != 'wpt':
+    continue
+  try:
+    lat = float(el.get('lat'))
+    lon = float(el.get('lon'))
+  except (TypeError, ValueError):
+    continue
+  fields = {}
+  for child in el:
+    key = local(child.tag)
+    if key in ('name', 'desc', 'type') and child.text:
+      fields[key] = child.text.strip()
+  searchable = ' '.join(fields.values()).casefold()
+  if not any(word in searchable for word in water_words):
+    continue
+  nearest_index = min(range(len(pts)), key=lambda index: haversine(pts[index], (lat, lon)))
+  water_points.append({
+    'name': fields.get('name') or fields.get('type') or 'Water point',
+    'lat': lat,
+    'lon': lon,
+    'routeKm': round(cum[nearest_index], 2),
+    'distanceFromRouteKm': round(min(haversine(point, (lat, lon)) for point in pts), 3),
+  })
+water_points.sort(key=lambda point: point['routeKm'])
 
 WALK_KMH = 4.5
 minutes = int(round(distance / WALK_KMH * 60))
@@ -231,6 +262,7 @@ print(json.dumps({
     },
     'mode': mode,
     'modeLabel': mode_label,
+    'waterPoints': water_points,
     'profile': profile,
     'profileSvg': profile_svg,
     'routeSvg': route_svg,
@@ -248,6 +280,7 @@ type AnalyzeBody = {
   transport?: string;
   mode?: string;
   lang?: string;
+  sampleSlug?: string;
 };
 
 const ACCESS_MODES = ["colectivo", "bici", "pie", "auto"] as const;
@@ -260,6 +293,46 @@ type Stats = {
   co2AvoidedKg: number;
   points: number;
 };
+
+type WaterPoint = {
+  name: string;
+  lat: number;
+  lon: number;
+  routeKm: number;
+  distanceFromRouteKm: number;
+  fromPreviousKm?: number;
+  simulated?: boolean;
+};
+
+function distanceKm(a: [number, number], b: [number, number]): number {
+  const radius = 6371.0088;
+  const radians = Math.PI / 180;
+  const dLat = (b[0] - a[0]) * radians;
+  const dLon = (b[1] - a[1]) * radians;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(a[0] * radians) * Math.cos(b[0] * radians) * Math.sin(dLon / 2) ** 2;
+  return 2 * radius * Math.asin(Math.sqrt(h));
+}
+
+function locateOnRoute(point: [number, number], track: [number, number][]) {
+  let routeKm = 0;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  let bestRouteKm = 0;
+  let distanceAlong = 0;
+  for (let index = 0; index < track.length; index += 1) {
+    const currentDistance = distanceKm(point, track[index]);
+    if (currentDistance < bestDistance) {
+      bestDistance = currentDistance;
+      bestRouteKm = distanceAlong;
+    }
+    if (index < track.length - 1) {
+      routeKm = distanceKm(track[index], track[index + 1]);
+      distanceAlong += routeKm;
+    }
+  }
+  return { routeKm: bestRouteKm, distanceFromRouteKm: bestDistance };
+}
 
 function decode(bytes: Uint8Array | undefined): string {
   return bytes ? new TextDecoder().decode(bytes).trim() : "";
@@ -286,6 +359,12 @@ type KitCopy = {
   hElevation: string;
   hElevationNote: string;
   hZone: string;
+  hWater: string;
+  waterSimulated: string;
+  waterGpx: string;
+  waterNone: string;
+  waterFromStart: string;
+  waterFromPrevious: string;
   hNavigate: string;
   gpxBtn: string;
   gpxNote: string;
@@ -326,6 +405,12 @@ const KIT: Record<Lang, KitCopy> = {
     hElevationNote:
       "Altura: de {min} a {max} m ({diff} m de diferencia). La subida acumulada ({gain} m) suma cada repecho del camino; no es una subida seguida.",
     hZone: "La zona",
+    hWater: "Agua y referencias de recarga",
+    waterSimulated: "Referencia simulada; no confirma que haya agua disponible. Verificá antes de salir.",
+    waterGpx: "Puntos incluidos en el GPX; verificá que sigan disponibles antes de salir.",
+    waterNone: "Este GPX no incluye waypoints de agua.",
+    waterFromStart: "desde la salida",
+    waterFromPrevious: "{km} km desde el anterior",
     hNavigate: "Navegar",
     gpxBtn: "Descargar el recorrido (.gpx)",
     gpxNote:
@@ -368,6 +453,12 @@ const KIT: Record<Lang, KitCopy> = {
     hElevationNote:
       "Height: {min} to {max} m ({diff} m difference). The {gain} m cumulative climb adds up every small rise along the way; it is not one continuous climb.",
     hZone: "The area",
+    hWater: "Water and refill references",
+    waterSimulated: "Simulated reference; water availability is not confirmed. Check before setting out.",
+    waterGpx: "Points included in the GPX; verify they are still available before setting out.",
+    waterNone: "This GPX does not include water waypoints.",
+    waterFromStart: "from the start",
+    waterFromPrevious: "{km} km from the previous point",
     hNavigate: "Navigate",
     gpxBtn: "Download the route (.gpx)",
     gpxNote:
@@ -476,6 +567,7 @@ type KitData = {
   gpxSlug: string;
   date: string;
   zone: Zone | null;
+  waterPoints: WaterPoint[];
 };
 
 function buildKit(d: KitData): string {
@@ -494,6 +586,20 @@ function buildKit(d: KitData): string {
       gain: Math.round(d.stats.elevationGainM),
     })
   );
+  const waterBlock = d.waterPoints.length
+    ? `<div class="panel water-points"><p class="fine">${escapeHtml(
+        d.waterPoints.some((point) => point.simulated) ? k.waterSimulated : k.waterGpx
+      )}</p><ol>${d.waterPoints
+        .map(
+          (point, index) =>
+            `<li><b>${escapeHtml(point.name)}</b><span>${point.routeKm.toFixed(2)} km · ${escapeHtml(
+              index
+                ? fill(k.waterFromPrevious, { km: point.fromPreviousKm?.toFixed(2) ?? "0.00" })
+                : k.waterFromStart
+            )}</span></li>`
+        )
+        .join("")}</ol></div>`
+    : `<div class="panel water-points"><p class="fine">${escapeHtml(k.waterNone)}</p></div>`;
   return `<!doctype html>
 <html lang="${d.lang}">
 <head>
@@ -522,6 +628,9 @@ function buildKit(d: KitData): string {
   .panel > svg { display: block; width: 100%; height: auto; }
   .transport { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 16px; font-weight: 700; }
   .coords { font-size: 14px; color: rgba(28,42,34,.72); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .water-points ol { margin: 0; padding-left: 20px; }
+  .water-points li { margin: 7px 0; }
+  .water-points li span { display: block; color: rgba(28,42,34,.72); font-size: 14px; }
   .qr { display: flex; gap: 14px; align-items: center; }
   .qr .svg { width: 118px; height: 118px; flex: 0 0 auto; background: #fff; padding: 6px; border: 1px solid rgba(28,42,34,.3); }
   .qr .svg svg { display: block; width: 100%; height: 100%; }
@@ -561,6 +670,9 @@ function buildKit(d: KitData): string {
 
     <h2>${escapeHtml(k.hRoute)}</h2>
     <div class="panel">${d.routeSvg}</div>
+
+    <h2>${escapeHtml(k.hWater)}</h2>
+    ${waterBlock}
 
     <h2>${escapeHtml(k.hElevation)}</h2>
     <div class="panel">${d.profileSvg}<p class="fine">${elevNote}</p></div>
@@ -686,7 +798,6 @@ export async function POST(request: Request) {
     });
 
     const sandbox = new LuxorSandbox();
-    const mapPromise = buildRouteMapSvg(track).catch(() => null);
     await using session = await sandbox.createAndWait({ name: "materuta-gpx" });
 
     await session.writeFile("/home/tenki/route.gpx", gpx);
@@ -722,6 +833,7 @@ export async function POST(request: Request) {
       gpxB64?: string;
       gpxSlug?: string;
       date?: string;
+      waterPoints?: WaterPoint[];
     };
 
     if (!parsed.ok) {
@@ -734,7 +846,38 @@ export async function POST(request: Request) {
     }
 
     const resolvedMode: AccessMode = parsed.mode && ACCESS_MODES.includes(parsed.mode) ? parsed.mode : mode;
-    const routeMapSvg = (await mapPromise) ?? parsed.routeSvg;
+    let waterPoints = parsed.waterPoints ?? [];
+    const sampleSlugs = new Set([
+      "laguna-de-los-padres",
+      "mar-chiquita",
+      "chapadmalal-marquesado",
+    ]);
+    if (!waterPoints.length && body.sampleSlug && sampleSlugs.has(body.sampleSlug) && rawZone) {
+      waterPoints = rawZone.attractions
+        .map((attraction) => {
+          const position = locateOnRoute([attraction.lat, attraction.lon], track);
+          return {
+            name: attraction.name,
+            lat: attraction.lat,
+            lon: attraction.lon,
+            ...position,
+            simulated: true,
+          };
+        })
+        .filter((point) => point.distanceFromRouteKm <= 0.2)
+        .sort((a, b) => a.routeKm - b.routeKm);
+    }
+    waterPoints = waterPoints.map((point, index, points) => ({
+      ...point,
+      fromPreviousKm: index ? Number((point.routeKm - points[index - 1].routeKm).toFixed(2)) : point.routeKm,
+    }));
+    const routeMapSvg = (await buildRouteMapSvg(
+      track,
+      waterPoints.map((point) => ({
+        point: [point.lat, point.lon] as [number, number],
+        simulated: point.simulated,
+      }))
+    ).catch(() => null)) ?? parsed.routeSvg;
     const kitHtml = buildKit({
       lang,
       name: parsed.name ?? name,
@@ -751,6 +894,7 @@ export async function POST(request: Request) {
       gpxSlug: parsed.gpxSlug ?? "ruta",
       date: parsed.date ?? new Date().toISOString().slice(0, 10),
       zone,
+      waterPoints,
     });
 
     return NextResponse.json({
@@ -764,6 +908,7 @@ export async function POST(request: Request) {
       kitHtml,
       mapUrl,
       qrSvg,
+      waterPoints,
     });
   } catch (error) {
     console.error("analyze-gpx failed:", error);

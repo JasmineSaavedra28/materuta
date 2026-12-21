@@ -9,7 +9,7 @@ import {
 import { usePathname } from "next/navigation";
 import { PwaInstallButton, PwaRegister } from "./Pwa";
 import { copy, fill, LANGS, type Lang } from "./i18n";
-import { useLang, useMates, writeLang } from "./client-state";
+import { useLang, useMates, useTheme, writeLang, writeTheme } from "./client-state";
 
 /**
  * Enlace interno con navegación completa para que el service worker pueda
@@ -24,6 +24,27 @@ export function ReloadLink({
     <a href={href} {...rest}>
       {children}
     </a>
+  );
+}
+
+export function ThemeToggle() {
+  const lang = useLang();
+  const theme = useTheme();
+  const t = copy(lang);
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  const label = t[theme === "dark" ? "theme.toLight" : "theme.toDark"];
+
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      aria-label={label}
+      aria-pressed={theme === "dark"}
+      title={label}
+      onClick={() => writeTheme(nextTheme)}
+    >
+      <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
+    </button>
   );
 }
 
@@ -222,6 +243,7 @@ export function Topbar({ onLangChange }: { onLangChange?: (next: Lang) => void }
           <span aria-hidden="true">↖</span>
           <span className="topbar-landing-label">{t["nav.landing"]}</span>
         </ReloadLink>
+        <ThemeToggle />
       </div>
     </header>
   );

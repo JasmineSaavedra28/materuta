@@ -8,6 +8,7 @@
  */
 
 type LatLon = [number, number];
+type WaterMarker = { point: LatLon; simulated?: boolean };
 
 const TILE = 256;
 const MAP_W = 640;
@@ -75,12 +76,18 @@ async function fetchTile(z: number, x: number, y: number): Promise<string | null
   }
 }
 
-export async function buildRouteMapSvg(track: LatLon[]): Promise<string> {
+export async function buildRouteMapSvg(
+  track: LatLon[],
+  waterPoints: WaterMarker[] = []
+): Promise<string> {
   if (track.length < 2) throw new Error("route too short for map");
 
-  const { zoom, pts } = pickZoom(track);
-  const xs = pts.map((p) => p[0]);
-  const ys = pts.map((p) => p[1]);
+  const { zoom } = pickZoom([...track, ...waterPoints.map((item) => item.point)]);
+  const pts = track.map(([lat, lon]) => project(lat, lon, zoom));
+  const markerPts = waterPoints.map((item) => project(item.point[0], item.point[1], zoom));
+  const allPts = [...pts, ...markerPts];
+  const xs = allPts.map((p) => p[0]);
+  const ys = allPts.map((p) => p[1]);
   const b = bounds(xs, ys);
   const cx = (b.minX + b.maxX) / 2;
   const cy = (b.minY + b.maxY) / 2;
@@ -133,6 +140,14 @@ export async function buildRouteMapSvg(track: LatLon[]): Promise<string> {
   const sy = (start[1] - top).toFixed(1);
   const ex = (end[0] - left).toFixed(1);
   const ey = (end[1] - top).toFixed(1);
+  const markersSvg = markerPts
+    .map((point, index) => {
+      const fill = waterPoints[index].simulated ? "#f6c445" : "#0c5b4b";
+      const x = point[0] - left - 8;
+      const y = point[1] - top - 18;
+      return `<path d="M8 1C6 5 2 9 2 13a6 6 0 0 0 12 0c0-4-4-8-6-12Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" fill="${fill}" stroke="#ffffff" stroke-width="2.5"/>`;
+    })
+    .join("");
 
   const attr = "© OpenStreetMap contributors";
   const attrW = 186;
@@ -148,6 +163,7 @@ export async function buildRouteMapSvg(track: LatLon[]): Promise<string> {
     `<polyline points="${points}" fill="none" stroke="#e4572e" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>`,
     `<circle cx="${sx}" cy="${sy}" r="6.5" fill="#1c2a22" stroke="#ffffff" stroke-width="2.4"/>`,
     `<circle cx="${ex}" cy="${ey}" r="6.5" fill="#dc4820" stroke="#ffffff" stroke-width="2.4"/>`,
+    markersSvg,
     `</g>`,
     `<rect x="${MAP_W - attrW - 6}" y="${MAP_H - attrH - 6}" width="${attrW}" height="${attrH}" rx="3" fill="#ffffff" fill-opacity="0.82"/>`,
     `<text x="${MAP_W - 14}" y="${MAP_H - 13}" text-anchor="end" font-family="Trebuchet MS, Arial, sans-serif" font-size="11" fill="#1c2a22">${attr}</text>`,
