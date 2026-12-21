@@ -3961,6 +3961,16 @@ h2,
   background: var(--state-layer);
 }
 
+:root[data-theme="dark"] .theme-toggle {
+  border-color: var(--sun);
+  background: var(--sun);
+  color: var(--on-sun);
+}
+
+:root[data-theme="dark"] .theme-toggle:hover {
+  background: #ffd66b;
+}
+
 .chip-mates {
   height: 38px;
   padding: 0 12px 0 10px;
@@ -5320,7 +5330,7 @@ h2,
 
   :root[data-theme="dark"] .topbar-landing-link,
   :root[data-theme="dark"] .topbar .theme-toggle {
-    border-color: var(--outline-variant);
+    border-color: var(--sun);
   }
 
   .segmented-lang .segment {
