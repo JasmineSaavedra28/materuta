@@ -251,7 +251,7 @@ const es = {
   "outings.followInstagram": "Fotos en Instagram",
   "outings.ctaRoute": "Elegir una ruta para caminar",
 
-  "foot.version": "versión 6 · General Pueyrredón",
+  "foot.version": "versión 7 · General Pueyrredón",
   "foot.sandbox": "Rutas procesadas en un sandbox Linux de Luxor",
   "foot.author": "Hecho por Jazmín Saavedra Piñeiro · parte de la comunidad Mardelplata.dev.ar · estudiante de Análisis de Sistemas, ISFT 151",
   "foot.legal": "Privacidad y aspectos legales",
@@ -528,7 +528,7 @@ const en: Copy = {
   "outings.followInstagram": "Photos on Instagram",
   "outings.ctaRoute": "Choose a route to walk",
 
-  "foot.version": "version 6 · General Pueyrredón",
+  "foot.version": "version 7 · General Pueyrredón",
   "foot.sandbox": "Routes processed in a Luxor Linux sandbox",
   "foot.author": "Made by Jazmín Saavedra Piñeiro · member of the Mardelplata.dev.ar community · Systems Analysis student, ISFT 151",
   "foot.legal": "Privacy and legal information",
