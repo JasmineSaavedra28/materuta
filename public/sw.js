@@ -1,5 +1,5 @@
 /* MateRuta service worker: app instalable y disponible sin señal. */
-const VERSION = "materuta-v6";
+const VERSION = "materuta-v7";
 const CORE = [
   "/",
   "/app",

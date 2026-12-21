@@ -3948,27 +3948,34 @@ h2,
   width: 38px;
   height: 38px;
   padding: 0;
-  border: 1px solid var(--outline-variant);
+  border: 1px solid rgba(12, 38, 36, 0.24);
   border-radius: 50%;
-  background: var(--surface-container-lowest);
-  color: var(--on-surface);
+  background: #f8faf3;
+  color: #0c2624;
   font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;
 }
 
+.theme-toggle svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
 .theme-toggle:hover {
-  background: var(--state-layer);
+  background: var(--sun);
 }
 
 :root[data-theme="dark"] .theme-toggle {
   border-color: var(--sun);
-  background: var(--sun);
-  color: var(--on-sun);
+  background: #f8faf3;
+  color: #0c2624;
+  box-shadow: 0 0 0 2px rgba(246, 196, 69, 0.28);
 }
 
 :root[data-theme="dark"] .theme-toggle:hover {
-  background: #ffd66b;
+  background: var(--sun);
+  color: var(--on-sun);
 }
 
 .chip-mates {
